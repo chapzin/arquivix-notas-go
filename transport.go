@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	defaultBaseURL = "https://api.notas.arquivix.com"
+	defaultBaseURL = "https://api-notas.arquivix.com"
 	defaultPrefix  = "v1"
 	defaultTimeout = 30 * time.Second
 	maxErrorBody   = 1 << 20 // 1 MiB cap when reading error response bodies

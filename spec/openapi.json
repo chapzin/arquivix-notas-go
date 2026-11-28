@@ -17,7 +17,7 @@
   "servers": [
     {
       "description": "Production (notas.arquivix.com)",
-      "url": "https://api.notas.arquivix.com/v1"
+      "url": "https://api-notas.arquivix.com/v1"
     },
     {
       "description": "Self-hosted instance: use the public API address (`PUBLIC_API_URL`) of your installation.",

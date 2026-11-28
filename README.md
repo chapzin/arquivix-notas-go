@@ -35,7 +35,7 @@ import (
 
 func main() {
 	// APIKey falls back to ARQUIVIX_API_KEY; BaseURL to ARQUIVIX_BASE_URL
-	// (default https://api.notas.arquivix.com).
+	// (default https://api-notas.arquivix.com).
 	client := arquivixnfse.NewClient(arquivixnfse.Options{APIKey: "arquivix_test_..."})
 	ctx := context.Background()
 
@@ -274,7 +274,7 @@ A `arquivix_test_` key only sees the test environment: it cannot reach live webh
 | Option | Env fallback | Default |
 | --- | --- | --- |
 | `APIKey` | `ARQUIVIX_API_KEY` | required |
-| `BaseURL` | `ARQUIVIX_BASE_URL` | `https://api.notas.arquivix.com` |
+| `BaseURL` | `ARQUIVIX_BASE_URL` | `https://api-notas.arquivix.com` |
 | `Prefix` | none | `v1` |
 | `Timeout` | none | 30s per request |
 | `AllowInsecureHTTP` | none | `false` (loopback and private hosts are always allowed) |

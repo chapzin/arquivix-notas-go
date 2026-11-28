@@ -13,12 +13,12 @@ const Version = "0.3.0"
 //
 // Zero fields fall back to the environment (ARQUIVIX_API_KEY, ARQUIVIX_BASE_URL)
 // and then to the public defaults: APIKey is required (no default), BaseURL
-// defaults to https://api.notas.arquivix.com and Prefix to "v1".
+// defaults to https://api-notas.arquivix.com and Prefix to "v1".
 type Options struct {
 	// APIKey is sent as the X-API-Key header. Falls back to ARQUIVIX_API_KEY.
 	APIKey string
 	// BaseURL of the API. Falls back to ARQUIVIX_BASE_URL, then to
-	// https://api.notas.arquivix.com.
+	// https://api-notas.arquivix.com.
 	BaseURL string
 	// Prefix of the API routes. Defaults to "v1".
 	Prefix string

@@ -127,7 +127,7 @@ func TestNewClientDefaultsToPublicBaseURL(t *testing.T) {
 	if _, err := client.Health.Ready(context.Background()); err != nil {
 		t.Fatalf("health.ready: %v", err)
 	}
-	if requested != "https://api.notas.arquivix.com/v1/health/ready" {
+	if requested != "https://api-notas.arquivix.com/v1/health/ready" {
 		t.Errorf("expected default base URL request, got %q", requested)
 	}
 }

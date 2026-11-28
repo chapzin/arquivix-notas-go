@@ -704,7 +704,7 @@ func TestIntegrations(t *testing.T) {
 	}
 
 	client = single(t, &call, http.StatusCreated, `{"data": {"id": "c1", "provider": "stripe", "state": "draft", "environment": "test",
-		"companyId": "co_1", "webhookUrl": "https://api.notas.arquivix.com/hook", "activeFrom": null, "externalAccountId": null, "createdAt": "c",
+		"companyId": "co_1", "webhookUrl": "https://api-notas.arquivix.com/hook", "activeFrom": null, "externalAccountId": null, "createdAt": "c",
 		"secrets": {"webhookSecret": "whsec"}}}`)
 	created, err := client.IntegrationConnections.Create(context.Background(), arquivixnfse.IntegrationConnectionCreateParams{
 		CompanyID: "co_1", Provider: "stripe", Credentials: map[string]string{"apiKey": "sk"}, Environment: arquivixnfse.EnvironmentTest,
