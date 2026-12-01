@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+
+- README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
+
 ## 0.3.0
 
 Follows the public API contract 0.3.0 (OpenAPI at <https://notas.arquivix.com/openapi.json>, vendored in `spec/openapi.json`). The SDK now covers all 94 operations.
