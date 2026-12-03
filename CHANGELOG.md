@@ -14,7 +14,7 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 
 - Payment reminder (`GET`/`PUT /companies/{id}/payment-reminder`): `Companies.GetPaymentReminder|SetPaymentReminder`, types `PaymentReminder` and `SetPaymentReminderParams`.
 - NFS-e imported read only from the national portal: `client.ExternalInvoices.List|Iterate|Get` (filters `CompanyID`, `Direction`, `Year`, `Limit`, `Cursor`), type `ExternalInvoice`.
-- Push notices of a signed-in person (an API key gets 403 `USER_REQUIRED`): `client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update`.
+- Push notices of a signed-in person (an API key gets 403 `ERROR_USER_REQUIRED`): `client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update`.
 - `Invoices.Overview` takes an optional source (`OverviewSourceArquivix`, `OverviewSourceAll`, `OverviewSourceExternal`); `InvoiceOverview.Source`.
 - Revenue summary: `RevenueSummaryParams.Origem` (`todas`, `arquivix`, `externa`), `RevenueSummary.Origem` and `FaturadoPorOrigem`.
 

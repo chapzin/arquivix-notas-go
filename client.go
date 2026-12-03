@@ -64,7 +64,7 @@ type Client struct {
 	EmailPreferences       *EmailPreferencesService
 	ExternalInvoices       *ExternalInvoices
 	// Devices and NotificationPreferences belong to a signed-in person: an
-	// API key gets 403 USER_REQUIRED.
+	// API key gets 403 ERROR_USER_REQUIRED.
 	Devices                 *Devices
 	NotificationPreferences *NotificationPreferencesService
 	ServiceFavorites        *ServiceFavorites

@@ -40,10 +40,10 @@ func TestCompaniesPaymentReminder(t *testing.T) {
 
 func TestCompaniesPaymentReminderInvalidDays(t *testing.T) {
 	var call capture
-	client := single(t, &call, http.StatusUnprocessableEntity, `{"code": "PAYMENT_REMINDER_DAYS_INVALID", "message": "Escolha de 1 a 30 dias."}`)
+	client := single(t, &call, http.StatusUnprocessableEntity, `{"code": "ERROR_PAYMENT_REMINDER_DAYS_INVALID", "message": "Escolha de 1 a 30 dias."}`)
 	days := 40
 	_, err := client.Companies.SetPaymentReminder(context.Background(), "co_1", arquivixnfse.SetPaymentReminderParams{DaysAfterIssue: &days})
-	if err == nil || err.Code != "PAYMENT_REMINDER_DAYS_INVALID" || err.Status != 422 {
+	if err == nil || err.Code != "ERROR_PAYMENT_REMINDER_DAYS_INVALID" || err.Status != 422 {
 		t.Fatalf("unexpected error %+v", err)
 	}
 }
@@ -81,9 +81,9 @@ func TestDevicesAndNotificationPreferences(t *testing.T) {
 
 func TestDevicesWithApiKeyIsUserRequired(t *testing.T) {
 	var call capture
-	client := single(t, &call, http.StatusForbidden, `{"code": "USER_REQUIRED", "message": "Só uma pessoa conectada."}`)
+	client := single(t, &call, http.StatusForbidden, `{"code": "ERROR_USER_REQUIRED", "message": "Só uma pessoa conectada."}`)
 	_, err := client.NotificationPreferences.Get(context.Background())
-	if err == nil || err.Code != "USER_REQUIRED" || err.Status != 403 {
+	if err == nil || err.Code != "ERROR_USER_REQUIRED" || err.Status != 403 {
 		t.Fatalf("unexpected error %+v", err)
 	}
 }

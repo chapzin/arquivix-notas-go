@@ -84,7 +84,7 @@ lembrete, err = client.Companies.GetPaymentReminder(ctx, empresaID) // Enabled, 
 
 ## Notas emitidas fora do Arquivix Notas
 
-NFS-e importadas, só para leitura, do portal nacional: `direction` `issued` (emitidas pela empresa em outro lugar) ou `received` (a empresa é a tomadora). Não gastam crédito; cancelar ou substituir uma delas responde `EXTERNAL_INVOICE_READ_ONLY`.
+NFS-e importadas, só para leitura, do portal nacional: `direction` `issued` (emitidas pela empresa em outro lugar) ou `received` (a empresa é a tomadora). Não gastam crédito; cancelar ou substituir uma delas responde `ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```go
 notas, pagina, err := client.ExternalInvoices.List(ctx, &arquivixnfse.ExternalInvoiceListParams{CompanyID: empresaID, Direction: "issued", Year: 2026})
@@ -97,4 +97,4 @@ resumo, err := client.Companies.RevenueSummary(ctx, empresaID, &arquivixnfse.Rev
 
 ## Celulares e avisos push
 
-`client.Devices.Register|Delete` e `client.NotificationPreferences.Get|Update` são de uma pessoa conectada (o app): com chave de API, a API responde 403 `USER_REQUIRED`.
+`client.Devices.Register|Delete` e `client.NotificationPreferences.Get|Update` são de uma pessoa conectada (o app): com chave de API, a API responde 403 `ERROR_USER_REQUIRED`.

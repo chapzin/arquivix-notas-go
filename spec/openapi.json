@@ -83,7 +83,7 @@
       "name": "E-mail preferences"
     },
     {
-      "description": "Push notices on the phone of a signed-in person: the devices and which notices they get. Needs the person's session or OAuth token; an API key answers `403 USER_REQUIRED`.",
+      "description": "Push notices on the phone of a signed-in person: the devices and which notices they get. Needs the person's session or OAuth token; an API key answers `403 ERROR_USER_REQUIRED`.",
       "name": "Push notifications"
     },
     {
@@ -2810,7 +2810,7 @@
         ]
       },
       "put": {
-        "description": "Turns the payment reminder on or off and sets `daysAfterIssue` (1 to 30) and `replyTo` (null uses the e-mail of the owner of the account); fields left out keep their value. Each NFS-e issued after it was turned on gets at most 2 e-mails, to the customer e-mail of the note, with the QR Code, the Pix copia e cola and the link of the note: the first `daysAfterIssue` days after the issue, the second the same number of days after the first. Sent on weekdays, only while the note is authorized, not marked paid, not cancelled nor substituted, and the company has a Pix key. The sender name is the company; the customer can stop the reminders of that company from the link in the e-mail. At most 1 reminder a day to the same customer and 200 a day per account. Days out of range are `422 PAYMENT_REMINDER_DAYS_INVALID`; an invalid `replyTo` is `422 PAYMENT_REMINDER_REPLY_TO_INVALID`.\n\nPermission: `nfse.companies.manage`.",
+        "description": "Turns the payment reminder on or off and sets `daysAfterIssue` (1 to 30) and `replyTo` (null uses the e-mail of the owner of the account); fields left out keep their value. Each NFS-e issued after it was turned on gets at most 2 e-mails, to the customer e-mail of the note, with the QR Code, the Pix copia e cola and the link of the note: the first `daysAfterIssue` days after the issue, the second the same number of days after the first. Sent on weekdays, only while the note is authorized, not marked paid, not cancelled nor substituted, and the company has a Pix key. The sender name is the company; the customer can stop the reminders of that company from the link in the e-mail. At most 1 reminder a day to the same customer and 200 a day per account. Days out of range are `422 ERROR_PAYMENT_REMINDER_DAYS_INVALID`; an invalid `replyTo` is `422 ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.\n\nPermission: `nfse.companies.manage`.",
         "operationId": "companies_setPaymentReminder",
         "parameters": [
           {
@@ -5622,7 +5622,7 @@
     },
     "/devices": {
       "post": {
-        "description": "Registers the FCM token of a phone (`android` or `ios`) for the signed-in person. The same token in the same account reuses the device and moves it to this person. Up to 10 devices per person: one more drops the least recently registered. The token is never answered back. Notices go out only while push is turned on for the platform.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Registers the FCM token of a phone (`android` or `ios`) for the signed-in person. The same token in the same account reuses the device and moves it to this person. Up to 10 devices per person: one more drops the least recently registered. The token is never answered back. Notices go out only while push is turned on for the platform.\n\nNeeds the session or OAuth token of a person (an API key answers `403 ERROR_USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "devices_register",
         "requestBody": {
           "content": {
@@ -5699,7 +5699,7 @@
     },
     "/devices/{id}": {
       "delete": {
-        "description": "Removes one of the person's devices: it stops getting notices. A device of another person answers `404 DEVICE_NOT_FOUND`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Removes one of the person's devices: it stops getting notices. A device of another person answers `404 ERROR_DEVICE_NOT_FOUND`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 ERROR_USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "devices_delete",
         "parameters": [
           {
@@ -5917,7 +5917,7 @@
     },
     "/external-invoices": {
       "get": {
-        "description": "NFS-e imported read only from the national portal (ADN, distribution by NSU with the company certificate), newest first: `direction=issued` for those the company issued outside Arquivix Notas, `direction=received` for those it received as taker (`notice` says so). Cancelled ones stay listed with `status: \"cancelled\"`. They cannot be cancelled or replaced here: `POST /invoices/{id}/cancel` and `POST /invoices/{id}/substitute` with the id of an external note answer 409 `EXTERNAL_INVOICE_READ_ONLY`.\n\nPermission: `nfse.invoices.view`.",
+        "description": "NFS-e imported read only from the national portal (ADN, distribution by NSU with the company certificate), newest first: `direction=issued` for those the company issued outside Arquivix Notas, `direction=received` for those it received as taker (`notice` says so). Cancelled ones stay listed with `status: \"cancelled\"`. They cannot be cancelled or replaced here: `POST /invoices/{id}/cancel` and `POST /invoices/{id}/substitute` with the id of an external note answer 409 `ERROR_EXTERNAL_INVOICE_READ_ONLY`.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "externalInvoices_list",
         "parameters": [
           {
@@ -9260,7 +9260,7 @@
     },
     "/invoices/{id}/cancel": {
       "post": {
-        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`. The id of an NFS-e imported from the national portal (`GET /external-invoices`) answers 409 `EXTERNAL_INVOICE_READ_ONLY`: it is cancelled where it was issued.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
+        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`. The id of an NFS-e imported from the national portal (`GET /external-invoices`) answers 409 `ERROR_EXTERNAL_INVOICE_READ_ONLY`: it is cancelled where it was issued.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
         "operationId": "invoices_cancel",
         "parameters": [
           {
@@ -11773,7 +11773,7 @@
     },
     "/notification-preferences": {
       "get": {
-        "description": "The push notices the signed-in person gets. Everything is on by default. The automatic e-mails of the account are in `/email-preferences`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "description": "The push notices the signed-in person gets. Everything is on by default. The automatic e-mails of the account are in `/email-preferences`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 ERROR_USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "notificationPreferences_get",
         "responses": {
           "200": {
@@ -11835,7 +11835,7 @@
         ]
       },
       "put": {
-        "description": "Turns push notices on or off for the signed-in person only. Fields left out of `push` stay as they are. Answers the preferences as saved.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Turns push notices on or off for the signed-in person only. Fields left out of `push` stay as they are. Answers the preferences as saved.\n\nNeeds the session or OAuth token of a person (an API key answers `403 ERROR_USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "notificationPreferences_update",
         "requestBody": {
           "content": {

@@ -214,7 +214,7 @@ reminder, err = client.Companies.GetPaymentReminder(ctx, companyID) // Enabled, 
 
 ### Notes issued outside Arquivix Notas
 
-NFS-e imported read only from the national portal: `direction` `issued` (issued by the company elsewhere) or `received` (the company is the taker). They never use credits; cancelling or replacing one answers `EXTERNAL_INVOICE_READ_ONLY`.
+NFS-e imported read only from the national portal: `direction` `issued` (issued by the company elsewhere) or `received` (the company is the taker). They never use credits; cancelling or replacing one answers `ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```go
 items, page, err := client.ExternalInvoices.List(ctx, &arquivixnfse.ExternalInvoiceListParams{CompanyID: companyID, Direction: "issued", Year: 2026})
@@ -227,7 +227,7 @@ summary, err := client.Companies.RevenueSummary(ctx, companyID, &arquivixnfse.Re
 
 ### Phones and push notices
 
-`client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update` belong to a signed-in person (the app): called with an API key, the API answers 403 `USER_REQUIRED`.
+`client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update` belong to a signed-in person (the app): called with an API key, the API answers 403 `ERROR_USER_REQUIRED`.
 
 ### Look up a CNPJ, customers and favorite services
 

@@ -42,7 +42,7 @@ func (c *Companies) GetPaymentReminder(ctx context.Context, id string) (PaymentR
 }
 
 // SetPaymentReminder turns the payment reminder on or off. Errors
-// PAYMENT_REMINDER_DAYS_INVALID and PAYMENT_REMINDER_REPLY_TO_INVALID (422).
+// ERROR_PAYMENT_REMINDER_DAYS_INVALID and ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID (422).
 // PUT /companies/:id/payment-reminder — unwrap "data".
 func (c *Companies) SetPaymentReminder(ctx context.Context, id string, params SetPaymentReminderParams) (PaymentReminder, *ArquivixError) {
 	return requestJSON[PaymentReminder](ctx, c.t, requestSpec{method: http.MethodPut, path: paymentReminderPath(id), jsonBody: params})
@@ -73,7 +73,7 @@ type RegisterDeviceParams struct {
 }
 
 // Devices registers the phones that get push notices. They belong to a
-// signed-in person: called with an API key the API answers 403 USER_REQUIRED.
+// signed-in person: called with an API key the API answers 403 ERROR_USER_REQUIRED.
 type Devices struct {
 	t *Transport
 }
@@ -84,7 +84,7 @@ func (d *Devices) Register(ctx context.Context, params RegisterDeviceParams) (De
 	return requestJSON[Device](ctx, d.t, requestSpec{method: http.MethodPost, path: "/devices", jsonBody: params})
 }
 
-// Delete removes a device (404 DEVICE_NOT_FOUND). DELETE /devices/:id.
+// Delete removes a device (404 ERROR_DEVICE_NOT_FOUND). DELETE /devices/:id.
 func (d *Devices) Delete(ctx context.Context, id string) *ArquivixError {
 	_, err := requestJSON[any](ctx, d.t, requestSpec{method: http.MethodDelete, path: "/devices/" + url.PathEscape(id)})
 	return err
@@ -122,7 +122,7 @@ type UpdateNotificationPreferencesParams struct {
 }
 
 // NotificationPreferencesService reads and changes the push preferences of a
-// signed-in person; an API key gets 403 USER_REQUIRED.
+// signed-in person; an API key gets 403 ERROR_USER_REQUIRED.
 type NotificationPreferencesService struct {
 	t *Transport
 }
@@ -192,7 +192,7 @@ func externalInvoiceListQuery(params *ExternalInvoiceListParams) url.Values {
 
 // ExternalInvoices lists the NFS-e imported read only from the national
 // portal. Cancelling or replacing one with Invoices answers 409
-// EXTERNAL_INVOICE_READ_ONLY.
+// ERROR_EXTERNAL_INVOICE_READ_ONLY.
 type ExternalInvoices struct {
 	t *Transport
 }
