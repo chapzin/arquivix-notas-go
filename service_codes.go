@@ -7,9 +7,6 @@ import (
 )
 
 // ServiceCodes suggests national service codes for a description.
-//
-// Preview: GET /service-codes/suggest is not in the published contract yet;
-// until it is, the API may answer 404.
 type ServiceCodes struct {
 	t *Transport
 }

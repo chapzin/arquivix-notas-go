@@ -8,9 +8,9 @@ Go SDK for the **[Arquivix](https://notas.arquivix.com) Notas API**: register co
 - Idempotency keys for issuing an invoice and sending an email.
 - HMAC-SHA256 webhook verification in constant time.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 129 operations.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 138 operations.
 
 ## Install
 
@@ -176,13 +176,29 @@ gaps, err := client.Invoices.NumberGaps(ctx, arquivixnfse.NfeNumberingParams{Typ
 ready, err := client.Cte.Readiness(ctx, companyID)
 ```
 
-### Suggest a service code (preview)
+### Suggest a service code
 
-`ServiceCodes.Suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`ServiceCodes.Suggest` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```go
 data, err := client.ServiceCodes.Suggest(ctx, "criação de sites", &arquivixnfse.ServiceCodeSuggestParams{CompanyID: companyID})
 // data.Candidatos[0].CTribNac, .Descricao, .Confianca; data.AvisoMEI for a MEI company
+```
+
+### Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```go
+key, err := client.Companies.SetPixKey(ctx, companyID, arquivixnfse.SetPixKeyParams{Type: arquivixnfse.PixKeyCNPJ, Key: "12345678000195"})
+pix, err := client.Invoices.Pix(ctx, invoiceID) // pix.CopiaECola, pix.Amount
+_, err = client.Invoices.MarkPaid(ctx, invoiceID) // PaidAt; UnmarkPaid undoes it
+```
+
+### E-mail preferences
+
+```go
+_, err = client.EmailPreferences.Update(ctx, arquivixnfse.EmailPreferences{DasMeiReminder: false})
 ```
 
 ### Look up a CNPJ, customers and favorite services
@@ -295,7 +311,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Field | Operations |
 | --- | --- |
-| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate`, `RevenueSummary`, `GetNfeSettings`, `UpdateNfeSettings` |
+| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate`, `RevenueSummary`, `GetNfeSettings`, `UpdateNfeSettings`, `GetPixKey`, `SetPixKey`, `DeletePixKey` |
 | `client.DPSSequence` | `Get`, `Set`, `Check`, `Confirm` (continue the DPS numbering) |
 | `client.FiscalProfiles` | `List`, `Upsert`, `Approve` |
 | `client.ServiceTaxProfiles` | `List`, `Create`, `Update`, `Remove`, `Approve` |
@@ -311,14 +327,15 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.IntegrationOperations` | `ListPending`, `Get`, `Resolve`, `Ignore`, `CompleteCustomer`, `Retry` |
 | `client.FiscalPortal` | `Status` |
 | `client.Certificates` | `Upload`, `List`, `Remove`, `Procurador` |
-| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML` |
+| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML`, `Pix`, `MarkPaid`, `UnmarkPaid` |
 | `client.Cte` | `Readiness`, `Create`, `List`, `Iterate`, `Get`, `Resubmit`, `Cancel`, `Correct`, `Discard`, `Sync`, `Events`, `EventXML`, `PDF`, `XML` |
 | `client.Webhooks` | `List`, `Create`, `Remove`, `Test` + `Deliveries.List/Iterate/Stats/Retry` |
 | `client.Credits` | `Balance`, `Plans`, `History`, `IterateHistory`, `PreviewPurchase` |
 | `client.Billing` | `Plan`, `Usage` |
 | `client.Plans` | `List`, `Get`, `Quote` (public price catalog) |
 | `client.Health` | `Live`, `Ready` |
-| `client.ServiceCodes` | `Suggest` (preview, outside the contract for now) |
+| `client.ServiceCodes` | `Suggest` |
+| `client.EmailPreferences` | `Get`, `Update` |
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. Every method takes a `context.Context` first.
 

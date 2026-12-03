@@ -7,7 +7,7 @@ import (
 )
 
 // Version is the SDK version.
-const Version = "0.4.0"
+const Version = "0.5.0"
 
 // Options configures NewClient.
 //
@@ -61,6 +61,7 @@ type Client struct {
 	Plans                  *Plans
 	Schedules              *Schedules
 	ServiceCodes           *ServiceCodes
+	EmailPreferences       *EmailPreferencesService
 	ServiceFavorites       *ServiceFavorites
 	ServiceTaxProfiles     *ServiceTaxProfiles
 	Webhooks               *Webhooks
@@ -125,6 +126,7 @@ func NewClient(opts Options) *Client {
 		Plans:                  &Plans{t: transport},
 		Schedules:              &Schedules{t: transport},
 		ServiceCodes:           &ServiceCodes{t: transport},
+		EmailPreferences:       &EmailPreferencesService{t: transport},
 		ServiceFavorites:       &ServiceFavorites{t: transport},
 		ServiceTaxProfiles:     &ServiceTaxProfiles{t: transport},
 		Webhooks:               newWebhooks(transport),

@@ -257,6 +257,13 @@ type Invoice struct {
 	LastErrorMessage    string   `json:"lastErrorMessage"`
 	LastErrorProvider   string   `json:"lastErrorProvider"`
 	DocumentsReadyAt    string   `json:"documentsReadyAt"`
+	// ExplainedError is the last error in plain Portuguese (NFS-e); nil
+	// without an error.
+	ExplainedError *ExplainedError `json:"explainedError,omitempty"`
+	// ViewedAt is when the customer first opened the public link.
+	ViewedAt *string `json:"viewedAt,omitempty"`
+	// PaidAt is when the issuer marked the note paid (by hand, MarkPaid).
+	PaidAt *string `json:"paidAt,omitempty"`
 	// SubstitutesInvoiceID and SubstitutionDescription are set on an invoice
 	// that substitutes another one.
 	SubstitutesInvoiceID    string `json:"substitutesInvoiceId"`
@@ -438,6 +445,10 @@ type OverviewCounts struct {
 	Authorized int `json:"authorized"`
 	Processing int `json:"processing"`
 	Rejected   int `json:"rejected"`
+	// Viewed counts authorized NFS-e whose public link the customer opened.
+	Viewed int `json:"viewed"`
+	// Paid counts authorized NFS-e marked paid by hand.
+	Paid int `json:"paid"`
 }
 
 // OverviewDay is the number of invoices authorized on one day.
@@ -521,4 +532,26 @@ type InvoiceCalculation struct {
 	PendingFields       []CalculationPendingField `json:"pendingFields"`
 	Blocking            *CalculationBlocking      `json:"blocking"`
 	Trace               []map[string]any          `json:"trace"`
+	// Pendencias are what the Sefin may refuse, in plain Portuguese. Warnings
+	// only: they never block.
+	Pendencias []Pendency `json:"pendencias"`
+}
+
+// Pendency is a field the Sefin may refuse, with what to do.
+type Pendency struct {
+	Campo    string `json:"campo"`
+	Mensagem string `json:"mensagem"`
+	Sugestao string `json:"sugestao"`
+}
+
+// ExplainedError is an error of a note in plain Portuguese. Acao is
+// "corrigir_campo", "tentar_depois", "falar_com_contador" or
+// "cadastrar_na_prefeitura".
+type ExplainedError struct {
+	Codigo           string  `json:"codigo"`
+	MensagemLeiga    string  `json:"mensagem_leiga"`
+	Campo            *string `json:"campo"`
+	Acao             string  `json:"acao"`
+	Reconhecido      bool    `json:"reconhecido"`
+	MensagemOriginal *string `json:"mensagem_original"`
 }

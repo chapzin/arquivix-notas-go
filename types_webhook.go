@@ -58,6 +58,7 @@ var WebhookEvents = [...]WebhookEvent{
 	"cte.document.cancelled",
 	"cte.document.cancellation_rejected",
 	"cte.document.corrected",
+	"nfse.invoice.viewed",
 }
 
 // WebhookCreateParams are the fields accepted by Webhooks.Create.

@@ -75,6 +75,10 @@
       "name": "CT-e"
     },
     {
+      "description": "The automatic e-mails the account gets, such as the monthly DAS-MEI reminder.",
+      "name": "E-mail preferences"
+    },
+    {
       "description": "Service status.",
       "name": "Health"
     }
@@ -2719,6 +2723,266 @@
         ]
       }
     },
+    "/companies/{id}/pix-key": {
+      "delete": {
+        "description": "Removes the Pix key: the notes stop showing a Pix code. Codes already sent keep working at the bank.\n\nPermission: `nfse.companies.manage`.",
+        "operationId": "companies_deletePixKey",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Remove the Pix key of a company",
+        "tags": [
+          "Companies"
+        ],
+        "x-required-permissions": [
+          "nfse.companies.manage"
+        ]
+      },
+      "get": {
+        "description": "The Pix key the company receives with, or `null` when none is set. With a key, each authorized NFS-e gets a static Pix code (`GET /invoices/{id}/pix`) and its public link shows the QR Code.\n\nPermission: `nfse.companies.view`.",
+        "operationId": "companies_getPixKey",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/PixKey"
+                        },
+                        {
+                          "maxProperties": 0,
+                          "nullable": true,
+                          "type": "object"
+                        }
+                      ],
+                      "description": "null when the company has no Pix key."
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "The Pix key printed with the notes of a company",
+        "tags": [
+          "Companies"
+        ],
+        "x-required-permissions": [
+          "nfse.companies.view"
+        ]
+      },
+      "put": {
+        "description": "Sets the Pix key of the company: `cpf`, `cnpj`, `email`, `phone` (area code and number; `+55` is added) or `random` (the UUID the bank gave). A malformed key is `422 PIX_KEY_INVALID`. A key other than the CNPJ of the company needs `declaredByOwner: true` (else `422 PIX_KEY_DECLARATION_REQUIRED`) and comes back with a `warning`.\n\nPermission: `nfse.companies.manage`.",
+        "operationId": "companies_setPixKey",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPixKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PixKey"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set the Pix key of a company",
+        "tags": [
+          "Companies"
+        ],
+        "x-required-permissions": [
+          "nfse.companies.manage"
+        ]
+      }
+    },
     "/companies/{id}/revenue-summary": {
       "get": {
         "description": "How much the company billed in NFS-e in a calendar year (authorized notes by competence date; cancelled ones stay out and a replaced note counts once), month by month, against the revenue limit of its tax regime: `limite_vigente`, `percentual_usado`, `projecao_ano` and `faixa` (`atencao` from 80%, `passou` above the limit). For a MEI in its opening year the limit is proportional to the months since the opening month, read from the public CNPJ registry. Also the 5 customers and 5 services with the highest totals. Values in reais.\n\nPermission: `nfse.companies.view`.",
@@ -5158,6 +5422,145 @@
         ],
         "x-required-permissions": [
           "nfse.invoices.issue"
+        ]
+      }
+    },
+    "/email-preferences": {
+      "get": {
+        "description": "The automatic e-mails the account gets. `dasMeiReminder` is the monthly DAS-MEI reminder; the link in that e-mail turns it off.\n\nPermission: `settings.manage`.\n\nPermission: `settings.manage`.",
+        "operationId": "emailPreferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmailPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the automatic e-mails the account gets",
+        "tags": [
+          "E-mail preferences"
+        ],
+        "x-required-permissions": [
+          "settings.manage"
+        ]
+      },
+      "put": {
+        "description": "Turns automatic e-mails on or off for the whole account. Answers the preferences as saved.\n\nPermission: `settings.manage`.\n\nPermission: `settings.manage`.",
+        "operationId": "emailPreferences_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmailPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmailPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Turn automatic e-mails on or off",
+        "tags": [
+          "E-mail preferences"
+        ],
+        "x-required-permissions": [
+          "settings.manage"
         ]
       }
     },
@@ -9033,6 +9436,168 @@
         ]
       }
     },
+    "/invoices/{id}/paid": {
+      "delete": {
+        "description": "Clears `paidAt` of an NFS-e marked paid by mistake.\n\nPermission: `nfse.invoices.issue`.",
+        "operationId": "invoices_unmarkPaid",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the invoice.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Invoice"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Undo the paid mark of an NFS-e",
+        "tags": [
+          "Invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.issue"
+        ]
+      },
+      "post": {
+        "description": "Marks an authorized NFS-e as paid (`paidAt`). The mark is manual: no payment provider is connected, so a Pix received is never reconciled automatically. Repeating it keeps the first date. A note that is not authorized is `409 INVOICE_NOT_PAYABLE`. NFS-e only.\n\nPermission: `nfse.invoices.issue`.",
+        "operationId": "invoices_markPaid",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the invoice.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Invoice"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Mark an authorized NFS-e as paid",
+        "tags": [
+          "Invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.issue"
+        ]
+      }
+    },
     "/invoices/{id}/pdf": {
       "get": {
         "description": "The DANFSe PDF. Available once `documentsStatus` is `ready`.\n\n**For an NF-e:** The DANFE, portrait A4. A test company gets the mark `SEM VALOR FISCAL`; a cancelled NF-e gets `CANCELADA`. Available once `documentsReady` is `true`; before that, `409 DOCUMENTS_NOT_READY`. \n\n**For a NFC-e:** The DANFCE, the cupom of the sale: 80 mm wide (thermal-printer width, one page as tall as it needs) by default, or an A4 sheet with `?layout=a4`. The QR Code is drawn in the PDF. A test company gets `EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL`; a cancelled NFC-e gets `NFC-e CANCELADA`. Available once `documentsReady` is `true`; before that, `409 DOCUMENTS_NOT_READY`. `layout` is ignored for NFS-e and NF-e.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
@@ -9129,6 +9694,85 @@
         "x-required-permissions": [
           "nfse.invoices.view",
           "nfe.documents.view"
+        ]
+      }
+    },
+    "/invoices/{id}/pix": {
+      "get": {
+        "description": "The static Pix \"copia e cola\" of an NFS-e, for the net amount the note already has. `copiaECola` is `null` when the company has no Pix key, the note is not authorized or it is marked paid. NFS-e only.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "invoices_getPix",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the invoice.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InvoicePix"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "The static Pix code of an NFS-e",
+        "tags": [
+          "Invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
         ]
       }
     },
@@ -11402,6 +12046,91 @@
         ]
       }
     },
+    "/service-codes/suggest": {
+      "get": {
+        "description": "Up to five national service codes (cTribNac, LC 116/2003) for a description in everyday words (`q`, 1 to 200 characters), each with the official description, the reason and a `confianca` (`alta`, `media`, `baixa`). The ranking is deterministic: known professions, words of the official description and, with `company_id`, the codes the company already used in authorized notes. For a MEI company, `aviso_mei` warns when the service is not among the occupations allowed to the MEI (Resolução CGSN 140/2018, Anexo XI); it is advice and never blocks the issue. Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "serviceCodes_suggest",
+        "parameters": [
+          {
+            "description": "Ranks the codes the company already used first",
+            "in": "query",
+            "name": "company_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "What the service is, in everyday words",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ServiceCodeSuggestion"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Suggest up to five national service codes (cTribNac) for a description in everyday words",
+        "tags": [
+          "Service favorites"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
+        ]
+      }
+    },
     "/webhooks": {
       "get": {
         "description": "The webhook endpoints of the workspace. The signing secret is never returned here.\n\nPermission: `webhooks.view`.",
@@ -12400,6 +13129,9 @@
               "ERROR_CONCURRENT_INVOICE_TRANSITION",
               "ERROR_INVOICE_NOT_CANCELLABLE",
               "ERROR_INVOICE_NOT_SUBSTITUTABLE",
+              "ERROR_INVOICE_NOT_PAYABLE",
+              "ERROR_PIX_KEY_INVALID",
+              "ERROR_PIX_KEY_DECLARATION_REQUIRED",
               "ERROR_INVALID_CANCELLATION_REASON",
               "ERROR_IDEMPOTENCY_CONFLICT",
               "ERROR_DUPLICATE_IDEMPOTENCY_KEY_IN_BATCH",
@@ -14128,7 +14860,8 @@
                 "cte.document.manual_review",
                 "cte.document.cancelled",
                 "cte.document.cancellation_rejected",
-                "cte.document.corrected"
+                "cte.document.corrected",
+                "nfse.invoice.viewed"
               ],
               "type": "string"
             },
@@ -15267,6 +16000,18 @@
         },
         "type": "object"
       },
+      "EmailPreferences": {
+        "properties": {
+          "dasMeiReminder": {
+            "description": "The monthly DAS-MEI reminder (from day 15, for accounts with an active MEI company, with the PGMEI link). Turned off by the link in the e-mail or here.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dasMeiReminder"
+        ],
+        "type": "object"
+      },
       "EmitImport": {
         "properties": {
           "sendEmail": {
@@ -15274,6 +16019,49 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "ExplainedError": {
+        "properties": {
+          "acao": {
+            "enum": [
+              "corrigir_campo",
+              "tentar_depois",
+              "falar_com_contador",
+              "cadastrar_na_prefeitura"
+            ],
+            "type": "string"
+          },
+          "campo": {
+            "description": "The field to fix, such as `tomador.cpf`",
+            "nullable": true,
+            "type": "string"
+          },
+          "codigo": {
+            "description": "Sefin rule (E0206) or Arquivix Notas code",
+            "type": "string"
+          },
+          "mensagem_leiga": {
+            "description": "What happened and what to do, in plain Portuguese",
+            "type": "string"
+          },
+          "mensagem_original": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reconhecido": {
+            "description": "False for a code we do not know yet: the text then asks to show the original message to the accountant",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "codigo",
+          "mensagem_leiga",
+          "campo",
+          "acao",
+          "reconhecido",
+          "mensagem_original"
+        ],
         "type": "object"
       },
       "FiscalProfile": {
@@ -16535,6 +17323,21 @@
             ],
             "type": "string"
           },
+          "explainedError": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplainedError"
+              },
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true,
+                "type": "object"
+              }
+            ],
+            "description": "The last error in plain Portuguese, with the field to fix and the action (NFS-e). Null when the invoice has no error."
+          },
           "externalId": {
             "description": "Your own reference, sent as `externalId` on creation.",
             "nullable": true,
@@ -16594,6 +17397,12 @@
             "minimum": 1,
             "nullable": true,
             "type": "integer"
+          },
+          "paidAt": {
+            "description": "When the issuer marked the note as paid. Set by hand (POST /v1/invoices/{id}/paid); there is no automatic reconciliation of the Pix",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
           },
           "portalFlag": {
             "description": "What the national portal reported after authorization (customer rejected the invoice, or the portal blocked it).",
@@ -16669,6 +17478,12 @@
           },
           "updatedAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "viewedAt": {
+            "description": "When the customer first opened the public link of the note (link previews, scanners and prefetch are ignored)",
+            "format": "date-time",
+            "nullable": true,
             "type": "string"
           }
         },
@@ -16968,6 +17783,13 @@
             "nullable": true,
             "type": "string"
           },
+          "pendencias": {
+            "description": "What the Sefin may refuse, in plain Portuguese, with the field and what to do. Warnings only: they never block the calculation or the issue.",
+            "items": {
+              "$ref": "#/components/schemas/Pendency"
+            },
+            "type": "array"
+          },
           "pendingFields": {
             "items": {
               "$ref": "#/components/schemas/PendingField"
@@ -17037,6 +17859,7 @@
           "calculation",
           "warnings",
           "pendingFields",
+          "pendencias",
           "blocking",
           "trace"
         ],
@@ -17255,6 +18078,30 @@
           "counts",
           "dailyActivity",
           "recentInvoices"
+        ],
+        "type": "object"
+      },
+      "InvoicePix": {
+        "properties": {
+          "amount": {
+            "description": "Amount inside the code, in reais: the net receivable of the note (after withheld taxes).",
+            "nullable": true,
+            "type": "number"
+          },
+          "copiaECola": {
+            "description": "Static Pix BR Code (EMV) of the net amount of the note, with `NFSe<number>` as reference. Null when the company has no Pix key, the note is not authorized or it is already marked paid.",
+            "nullable": true,
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "copiaECola",
+          "amount"
         ],
         "type": "object"
       },
@@ -19585,6 +20432,10 @@
             "description": "NFS-e, NF-e and NFC-e authorized.",
             "type": "number"
           },
+          "paid": {
+            "description": "Authorized NFS-e marked paid by hand (`paidAt`); nothing is reconciled automatically.",
+            "type": "number"
+          },
           "processing": {
             "description": "Queued and processing notes of every type.",
             "type": "number"
@@ -19592,12 +20443,18 @@
           "rejected": {
             "description": "Rejected (NF-e also denied).",
             "type": "number"
+          },
+          "viewed": {
+            "description": "Authorized NFS-e whose public link the customer already opened (`viewedAt`).",
+            "type": "number"
           }
         },
         "required": [
           "authorized",
           "rejected",
-          "processing"
+          "processing",
+          "viewed",
+          "paid"
         ],
         "type": "object"
       },
@@ -19729,6 +20586,28 @@
         ],
         "type": "object"
       },
+      "Pendency": {
+        "properties": {
+          "campo": {
+            "example": "customer.address.zip",
+            "type": "string"
+          },
+          "mensagem": {
+            "example": "O CEP 01310100 é de SP, mas a cidade do cliente é de CE. O CEP do cliente não existe ou não é da cidade informada. Confira CEP e cidade.",
+            "type": "string"
+          },
+          "sugestao": {
+            "example": "Confira o CEP e a cidade no cadastro do cliente.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensagem",
+          "sugestao"
+        ],
+        "type": "object"
+      },
       "PendingField": {
         "properties": {
           "field": {
@@ -19761,6 +20640,50 @@
         "required": [
           "regime",
           "cst"
+        ],
+        "type": "object"
+      },
+      "PixKey": {
+        "properties": {
+          "declaredByOwner": {
+            "description": "The key is not the CNPJ of the company and whoever set it declared it belongs to the company or its owner.",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "The key as saved. A CPF (`***.982.247-**`) and a phone (`+5585*****5678`) come masked.",
+            "type": "string"
+          },
+          "matchesCompanyTaxId": {
+            "description": "The key is the CNPJ of the company itself.",
+            "type": "boolean"
+          },
+          "type": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warning": {
+            "description": "In Portuguese, when the key is not the CNPJ of the company: the payer sees the name of the key holder.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "key",
+          "declaredByOwner",
+          "matchesCompanyTaxId",
+          "warning",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -20870,6 +21793,76 @@
         ],
         "type": "object"
       },
+      "ServiceCodeSuggestion": {
+        "properties": {
+          "aviso_mei": {
+            "nullable": true,
+            "properties": {
+              "fonte": {
+                "description": "Legal source of the warning.",
+                "type": "string"
+              },
+              "mensagem": {
+                "type": "string"
+              },
+              "ocupacao": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ocupacao",
+              "mensagem",
+              "fonte"
+            ],
+            "type": "object"
+          },
+          "candidatos": {
+            "items": {
+              "properties": {
+                "confianca": {
+                  "enum": [
+                    "alta",
+                    "media",
+                    "baixa"
+                  ],
+                  "type": "string"
+                },
+                "cTribNac": {
+                  "description": "National service code, 6 digits.",
+                  "type": "string"
+                },
+                "descricao": {
+                  "description": "Official description.",
+                  "type": "string"
+                },
+                "item_lc116": {
+                  "description": "Subitem of the LC 116/2003 list.",
+                  "type": "string"
+                },
+                "motivo": {
+                  "description": "Why the code was suggested.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cTribNac",
+                "item_lc116",
+                "descricao",
+                "motivo",
+                "confianca"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5,
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidatos",
+          "aviso_mei"
+        ],
+        "type": "object"
+      },
       "ServiceFavorite": {
         "properties": {
           "amountCents": {
@@ -21235,6 +22228,36 @@
         ],
         "type": "object"
       },
+      "SetPixKey": {
+        "properties": {
+          "declaredByOwner": {
+            "description": "Required (true) when the key is not the CNPJ of the company: you declare it belongs to the company or its owner.",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "The key. CPF and CNPJ with or without punctuation, e-mail, phone with area code (+55 is added) or the random key (UUID).",
+            "example": "12.345.678/0001-95",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "cpf",
+              "cnpj",
+              "email",
+              "phone",
+              "random"
+            ],
+            "example": "cnpj",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "type": "object"
+      },
       "SubstituteInvoice": {
         "properties": {
           "description": {
@@ -21550,6 +22573,18 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateEmailPreferences": {
+        "properties": {
+          "dasMeiReminder": {
+            "description": "The monthly DAS-MEI reminder (from day 15, for accounts with an active MEI company).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dasMeiReminder"
+        ],
         "type": "object"
       },
       "UpdateImportRow": {
@@ -21987,7 +23022,8 @@
           "cte.document.manual_review",
           "cte.document.cancelled",
           "cte.document.cancellation_rejected",
-          "cte.document.corrected"
+          "cte.document.corrected",
+          "nfse.invoice.viewed"
         ],
         "type": "string"
       },

@@ -323,6 +323,33 @@ var callers = map[string]func(ctx context.Context, c *arquivixnfse.Client){
 	"companies_updateNfeSettings": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.Companies.UpdateNfeSettings(ctx, sid, arquivixnfse.Document{})
 	},
+	"companies_getPixKey": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.GetPixKey(ctx, sid)
+	},
+	"companies_setPixKey": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.SetPixKey(ctx, sid, arquivixnfse.SetPixKeyParams{Type: arquivixnfse.PixKeyCNPJ, Key: "12345678000195"})
+	},
+	"companies_deletePixKey": func(ctx context.Context, c *arquivixnfse.Client) {
+		_ = c.Companies.DeletePixKey(ctx, sid)
+	},
+	"emailPreferences_get": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.EmailPreferences.Get(ctx)
+	},
+	"emailPreferences_update": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.EmailPreferences.Update(ctx, arquivixnfse.EmailPreferences{DasMeiReminder: false})
+	},
+	"invoices_getPix": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Pix(ctx, sid)
+	},
+	"invoices_markPaid": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.MarkPaid(ctx, sid)
+	},
+	"invoices_unmarkPaid": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.UnmarkPaid(ctx, sid)
+	},
+	"serviceCodes_suggest": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.ServiceCodes.Suggest(ctx, "criação de sites", nil)
+	},
 	"companies_revenueSummary": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.Companies.RevenueSummary(ctx, sid, &arquivixnfse.RevenueSummaryParams{Year: 2026})
 	},
@@ -488,8 +515,8 @@ func expectedPath(template string) string {
 
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
-	if len(ops) != 129 {
-		t.Fatalf("expected 129 operations in spec/openapi.json (contract 0.4.0), got %d: update the SDK and this count together", len(ops))
+	if len(ops) != 138 {
+		t.Fatalf("expected 138 operations in spec/openapi.json (contract 0.4.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}
