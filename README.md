@@ -160,6 +160,7 @@ invoice, err := client.Invoices.Cancel(ctx, invoiceID, arquivixnfse.InvoiceCance
 summary, err := client.Companies.RevenueSummary(ctx, companyID, &arquivixnfse.RevenueSummaryParams{Year: 2026})
 // summary.FaturadoAno, summary.LimiteVigente, summary.PercentualUsado,
 // summary.Faixa ("ok", "atencao", "passou" or nil), summary.PorMes (12 months)
+// summary.Excesso (*string: "ate_20" | "acima_20" | nil), summary.ExcessoEfeito, summary.AvisoAnoAnterior (MEI above the limit; all three null outside the MEI)
 ```
 
 Authorized NFS-e of the year by competence date. A nil params uses the current year.

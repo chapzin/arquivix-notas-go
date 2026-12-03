@@ -51,6 +51,49 @@ func TestCompaniesRevenueSummaryWithoutYear(t *testing.T) {
 	}
 }
 
+func TestCompaniesRevenueSummaryMEIAboveTheLimit(t *testing.T) {
+	var call capture
+	client := single(t, &call, http.StatusOK, `{"data": {
+		"company_id": "co_1", "year": 2026, "regime": "MEI",
+		"faturado_ano": 102000, "por_mes": [8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500],
+		"limite_vigente": 81000, "limite_regra": "MEI: R$ 81.000,00",
+		"percentual_usado": 125.93, "projecao_ano": 102000, "faixa": "passou",
+		"excesso": "acima_20",
+		"excesso_efeito": "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III).",
+		"aviso_ano_anterior": "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026.",
+		"top_clientes": [], "top_servicos": []
+	}}`)
+	summary, err := client.Companies.RevenueSummary(context.Background(), "co_1", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if summary.Excesso == nil || *summary.Excesso != "acima_20" {
+		t.Errorf("unexpected excesso %v", summary.Excesso)
+	}
+	if summary.ExcessoEfeito == nil || *summary.ExcessoEfeito == "" || summary.AvisoAnoAnterior == nil || *summary.AvisoAnoAnterior == "" {
+		t.Errorf("expected the texts of the excess, got %+v", summary)
+	}
+}
+
+func TestCompaniesRevenueSummaryOutsideTheMEI(t *testing.T) {
+	var call capture
+	client := single(t, &call, http.StatusOK, `{"data": {
+		"company_id": "co_1", "year": 2026, "regime": "Simples Nacional",
+		"faturado_ano": 64800, "por_mes": [5400,5400,5400,5400,5400,5400,5400,5400,5400,5400,5400,5400],
+		"limite_vigente": 4800000, "limite_regra": "Simples Nacional: R$ 4.800.000,00",
+		"percentual_usado": 1.35, "projecao_ano": 64800, "faixa": "ok",
+		"excesso": null, "excesso_efeito": null, "aviso_ano_anterior": null,
+		"top_clientes": [], "top_servicos": []
+	}}`)
+	summary, err := client.Companies.RevenueSummary(context.Background(), "co_1", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if summary.Excesso != nil || summary.ExcessoEfeito != nil || summary.AvisoAnoAnterior != nil {
+		t.Errorf("expected no excess outside the MEI, got %+v", summary)
+	}
+}
+
 func TestServiceCodesSuggestPreview(t *testing.T) {
 	var call capture
 	client := single(t, &call, http.StatusOK, `{"data": {

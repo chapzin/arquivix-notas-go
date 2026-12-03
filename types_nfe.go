@@ -27,9 +27,18 @@ type RevenueSummary struct {
 	ProjecaoAno     *float64  `json:"projecao_ano"`
 	// Faixa is "ok", "atencao" (from 80% of the limit) or "passou"; nil
 	// without a limit.
-	Faixa       *string              `json:"faixa"`
-	TopClientes []RevenueTopCustomer `json:"top_clientes"`
-	TopServicos []RevenueTopService  `json:"top_servicos"`
+	Faixa *string `json:"faixa"`
+	// Excesso is "ate_20" (up to 20% over the limit) or "acima_20" when a
+	// MEI went above its limit (LC 123/2006, art. 18-A, §7º); nil otherwise.
+	Excesso *string `json:"excesso"`
+	// ExcessoEfeito says in Portuguese what the excess means for the MEI,
+	// with the provision; nil when there is no excess.
+	ExcessoEfeito *string `json:"excesso_efeito"`
+	// AvisoAnoAnterior warns in Portuguese that the previous year went above
+	// its own limit, so the company may no longer be MEI; nil otherwise.
+	AvisoAnoAnterior *string              `json:"aviso_ano_anterior"`
+	TopClientes      []RevenueTopCustomer `json:"top_clientes"`
+	TopServicos      []RevenueTopService  `json:"top_servicos"`
 }
 
 // RevenueTopCustomer is one of the customers that billed the most in the year.

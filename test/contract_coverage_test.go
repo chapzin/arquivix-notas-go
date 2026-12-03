@@ -516,7 +516,7 @@ func expectedPath(template string) string {
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
 	if len(ops) != 138 {
-		t.Fatalf("expected 138 operations in spec/openapi.json (contract 0.4.0), got %d: update the SDK and this count together", len(ops))
+		t.Fatalf("expected 138 operations in spec/openapi.json (contract 0.5.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}

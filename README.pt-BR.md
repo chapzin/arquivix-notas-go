@@ -31,6 +31,7 @@ if err != nil {
 resumo, err := client.Companies.RevenueSummary(ctx, empresaID, &arquivixnfse.RevenueSummaryParams{Year: 2026})
 // resumo.FaturadoAno, resumo.LimiteVigente, resumo.PercentualUsado,
 // resumo.Faixa, resumo.PorMes (12 meses)
+// resumo.Excesso (*string: "ate_20" | "acima_20" | nil), resumo.ExcessoEfeito, resumo.AvisoAnoAnterior (MEI acima do limite; os três nulos fora do MEI)
 ```
 
 Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.
