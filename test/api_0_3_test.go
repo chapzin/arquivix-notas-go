@@ -809,3 +809,18 @@ func TestInvoiceEventPortalFields(t *testing.T) {
 		t.Errorf("invoices.events: %v %+v", err, events)
 	}
 }
+
+func TestCompanyKeepsNewAndUnknownAgreementStatus(t *testing.T) {
+	for _, status := range []string{"no_national_issuer", "status_from_the_future"} {
+		var call capture
+		client := single(t, &call, http.StatusOK, `{"data": {"id": "co_1", "status": "ready", "setupGaps": [],
+			"municipalityAgreement": {"status": "`+status+`", "agreementType": null, "checkedAt": "2026-12-03T12:00:00Z"}}}`)
+		company, err := client.Companies.Get(context.Background(), "co_1")
+		if err != nil {
+			t.Fatalf("companies.get with %s: %v", status, err)
+		}
+		if company.MunicipalityAgreement == nil || company.MunicipalityAgreement.Status != status {
+			t.Errorf("agreement status %s not kept: %+v", status, company.MunicipalityAgreement)
+		}
+	}
+}

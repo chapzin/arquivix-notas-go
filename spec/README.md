@@ -4,7 +4,7 @@
 
 - Download: <https://notas.arquivix.com/openapi.json> (same file as `docs/openapi/openapi.json`).
 - Production base URL: `https://api-notas.arquivix.com/v1`.
-- Version of the contract: `0.3.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
+- Version of the contract: `0.6.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
 
 ## How to use it
 

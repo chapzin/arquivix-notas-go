@@ -120,7 +120,8 @@ type Company struct {
 }
 
 // MunicipalityAgreement is the municipality's adhesion to the national NFS-e
-// system. Status is not_checked, active, inactive, unknown or not_found.
+// system. Status is not_checked, active, inactive, no_national_issuer, unknown
+// or not_found; a status added later arrives as it came.
 type MunicipalityAgreement struct {
 	AgreementType string `json:"agreementType"`
 	CheckedAt     string `json:"checkedAt"`

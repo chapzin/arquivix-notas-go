@@ -10,7 +10,7 @@ Go SDK for the **[Arquivix](https://notas.arquivix.com) Notas API**: register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 138 operations.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.6.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 146 operations.
 
 ## Install
 

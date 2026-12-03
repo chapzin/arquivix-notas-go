@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. `spec/API-CHANGELOG.md` is now `spec/CHANGELOG.md`, the name `spec/README.md` links to, and the README states the contract 0.6.0 with 146 operations.
+
+## Unreleased
+
 ### Docs
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
