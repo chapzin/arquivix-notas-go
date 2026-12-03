@@ -14,7 +14,7 @@ type CreditBalance struct {
 }
 
 // CreditPlan is a plan of the credits catalog (GET /credits/plans). Slug is an
-// open string (free, self-hosted, solo, equipe, empresa, escala today): do not
+// open string (free, solo, equipe, empresa, escala today): do not
 // hard-code the list, read the allowances from the plan.
 type CreditPlan struct {
 	ID                     string  `json:"id"`

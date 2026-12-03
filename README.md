@@ -1,6 +1,6 @@
 # arquivix-notas-go
 
-Go SDK for the **[Arquivix](https://notas.arquivix.com) NFS-e API**: register companies, calculate taxes, issue Brazilian service invoices (NFS-e), follow them by webhook and download the PDF and XML.
+Go SDK for the **[Arquivix](https://notas.arquivix.com) Notas API**: register companies, calculate taxes, issue Brazilian invoices (NFS-e, NF-e, NFC-e and CT-e), follow them by webhook and download the PDF and XML.
 
 - **Go 1.22+**, `net/http` only, **no dependencies**.
 - Every call returns `(T, *ArquivixError)`: API, network and timeout failures are values, never panics. The error carries the server's `Code`, the HTTP `Status`, the `RequestID` and the field-level `Details`.
@@ -8,7 +8,9 @@ Go SDK for the **[Arquivix](https://notas.arquivix.com) NFS-e API**: register co
 - Idempotency keys for issuing an invoice and sending an email.
 - HMAC-SHA256 webhook verification in constant time.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.3.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 94 operations.
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 129 operations.
 
 ## Install
 
@@ -152,6 +154,37 @@ invoice, err := client.Invoices.Cancel(ctx, invoiceID, arquivixnfse.InvoiceCance
 
 `Description` (15 to 255 characters) is required for an authorized or processing invoice and optional for a queued one. Read the invoice again (or listen to the `nfse.invoice.cancelled` and `nfse.invoice.cancellation_rejected` webhooks) to see the outcome: `cancelled`, or back to `authorized` with `LastErrorCode` when the cancellation was rejected.
 
+### Revenue of the year against the MEI limit
+
+```go
+summary, err := client.Companies.RevenueSummary(ctx, companyID, &arquivixnfse.RevenueSummaryParams{Year: 2026})
+// summary.FaturadoAno, summary.LimiteVigente, summary.PercentualUsado,
+// summary.Faixa ("ok", "atencao", "passou" or nil), summary.PorMes (12 months)
+```
+
+Authorized NFS-e of the year by competence date. A nil params uses the current year.
+
+### NF-e, NFC-e and CT-e (homologação)
+
+Available in the test environment only for now (a live key answers `NFE_PRODUCTION_DISABLED`). The large documents are `arquivixnfse.Document` (`map[string]any`) with the fields of `spec/openapi.json`.
+
+```go
+settings, err := client.Companies.GetNfeSettings(ctx, companyID, &arquivixnfse.NfeSettingsParams{Check: "sefaz"})
+check, err := client.Invoices.Validate(ctx, nfeBody, nil) // dry-run, nothing is issued
+accepted, err := client.Invoices.CreateNfe(ctx, nfeBody, "pedido-1")
+gaps, err := client.Invoices.NumberGaps(ctx, arquivixnfse.NfeNumberingParams{Type: arquivixnfse.NfeTypeNFe, CompanyID: companyID})
+ready, err := client.Cte.Readiness(ctx, companyID)
+```
+
+### Suggest a service code (preview)
+
+`ServiceCodes.Suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+
+```go
+data, err := client.ServiceCodes.Suggest(ctx, "criação de sites", &arquivixnfse.ServiceCodeSuggestParams{CompanyID: companyID})
+// data.Candidatos[0].CTribNac, .Descricao, .Confianca; data.AvisoMEI for a MEI company
+```
+
 ### Look up a CNPJ, customers and favorite services
 
 ```go
@@ -262,34 +295,36 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Field | Operations |
 | --- | --- |
-| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate` |
-| `client.DPSSequence` | `Get`, `Set` (continue the DPS numbering) |
+| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate`, `RevenueSummary`, `GetNfeSettings`, `UpdateNfeSettings` |
+| `client.DPSSequence` | `Get`, `Set`, `Check`, `Confirm` (continue the DPS numbering) |
 | `client.FiscalProfiles` | `List`, `Upsert`, `Approve` |
 | `client.ServiceTaxProfiles` | `List`, `Create`, `Update`, `Remove`, `Approve` |
 | `client.AccountantPackage` | `Get`, `Update`, `Send`, `ListSends` |
 | `client.InvoicePackage` | `Summary`, `Download` (month ZIP) |
 | `client.CNPJ` | `Lookup` |
 | `client.Customers` | `Search`, `Iterate`, `Get`, `Update`, `Remove` |
-| `client.ServiceFavorites` | `List`, `Create`, `Remove` |
-| `client.Schedules` | `List`, `Iterate`, `Get`, `Update`, `Pause`, `Resume`, `Cancel`, `ListRuns` |
+| `client.ServiceFavorites` | `List`, `ListKind`, `Create`, `Remove` |
+| `client.Schedules` | `List`, `Iterate`, `Get`, `Update`, `Pause`, `Resume`, `Cancel`, `ListRuns`, `ListRunsOfType` |
 | `client.Imports` | `Start`, `List`, `Get`, `Emit`, `ListRows`, `IterateRows`, `UpdateRow`, `Discard`, `DownloadTemplate`, `DownloadErrors` |
 | `client.Integrations` | `ListProviders` |
 | `client.IntegrationConnections` | `List`, `Create`, `Get`, `Validate`, `UpdateCredentials`, `Activate`, `Pause`, `Disconnect`, `ListRules`, `ReplaceRules`, `ListEvents`, `ListOperations` |
-| `client.IntegrationOperations` | `CompleteCustomer`, `Retry` |
+| `client.IntegrationOperations` | `ListPending`, `Get`, `Resolve`, `Ignore`, `CompleteCustomer`, `Retry` |
 | `client.FiscalPortal` | `Status` |
-| `client.Certificates` | `Upload`, `List`, `Remove` |
-| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel` |
+| `client.Certificates` | `Upload`, `List`, `Remove`, `Procurador` |
+| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML` |
+| `client.Cte` | `Readiness`, `Create`, `List`, `Iterate`, `Get`, `Resubmit`, `Cancel`, `Correct`, `Discard`, `Sync`, `Events`, `EventXML`, `PDF`, `XML` |
 | `client.Webhooks` | `List`, `Create`, `Remove`, `Test` + `Deliveries.List/Iterate/Stats/Retry` |
 | `client.Credits` | `Balance`, `Plans`, `History`, `IterateHistory`, `PreviewPurchase` |
 | `client.Billing` | `Plan`, `Usage` |
 | `client.Plans` | `List`, `Get`, `Quote` (public price catalog) |
 | `client.Health` | `Live`, `Ready` |
+| `client.ServiceCodes` | `Suggest` (preview, outside the contract for now) |
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. Every method takes a `context.Context` first.
 
 ## Plans and credits
 
-Plan slugs are `free`, `solo`, `equipe`, `empresa` and `escala` (plus `self-hosted` on a self-hosted instance). Treat the slug as an open string and read the allowances from the plan. `Credits.Balance` returns `Balance` (plan notes left plus loose notes), `PlanRemaining` and `AvulsoBalance`; there is no overage billing. `Billing.Plan` answers `NO_PLAN_ASSIGNED` (404) for a workspace without a plan.
+Plan slugs are `free`, `solo`, `equipe`, `empresa` and `escala`. Treat the slug as an open string and read the allowances from the plan. `Credits.Balance` returns `Balance` (plan notes left plus loose notes), `PlanRemaining` and `AvulsoBalance`; there is no overage billing. `Billing.Plan` answers `NO_PLAN_ASSIGNED` (404) for a workspace without a plan.
 
 A `arquivix_test_` key only sees the test environment: it cannot reach live webhooks or integration connections, so use a `arquivix_live_` key to manage those. Webhook URLs that resolve to private networks are rejected.
 

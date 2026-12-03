@@ -308,6 +308,111 @@ var callers = map[string]func(ctx context.Context, c *arquivixnfse.Client){
 	"webhooks_test": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.Webhooks.Test(ctx, sid)
 	},
+	"certificates_procurador": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Certificates.Procurador(ctx, sid)
+	},
+	"dpsSequence_check": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.DPSSequence.Check(ctx, sid)
+	},
+	"dpsSequence_confirm": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.DPSSequence.Confirm(ctx, sid, arquivixnfse.DPSConfirmParams{})
+	},
+	"companies_getNfeSettings": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.GetNfeSettings(ctx, sid, nil)
+	},
+	"companies_updateNfeSettings": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.UpdateNfeSettings(ctx, sid, arquivixnfse.Document{})
+	},
+	"companies_revenueSummary": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.RevenueSummary(ctx, sid, &arquivixnfse.RevenueSummaryParams{Year: 2026})
+	},
+	"cte_list": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _, _ = c.Cte.List(ctx, nil)
+	},
+	"cte_create": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Create(ctx, arquivixnfse.Document{}, "k")
+	},
+	"cte_get": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Get(ctx, sid)
+	},
+	"cte_resubmit": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Resubmit(ctx, sid, arquivixnfse.Document{})
+	},
+	"cte_cancel": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Cancel(ctx, sid, "justificativa longa")
+	},
+	"cte_correct": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Correct(ctx, sid, []arquivixnfse.Document{{}})
+	},
+	"cte_discard": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Discard(ctx, sid)
+	},
+	"cte_listEvents": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Events(ctx, sid)
+	},
+	"cte_downloadEventXml": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.EventXML(ctx, sid, sid)
+	},
+	"cte_downloadPdf": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.PDF(ctx, sid)
+	},
+	"cte_sync": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Sync(ctx, sid)
+	},
+	"cte_downloadXml": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.XML(ctx, sid)
+	},
+	"cte_readiness": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Cte.Readiness(ctx, sid)
+	},
+	"integrationOperations_listPending": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationOperations.ListPending(ctx, nil)
+	},
+	"integrationOperations_get": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationOperations.Get(ctx, sid)
+	},
+	"integrationOperations_ignore": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationOperations.Ignore(ctx, sid, "duplicada")
+	},
+	"integrationOperations_resolve": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationOperations.Resolve(ctx, sid, arquivixnfse.IntegrationOperationResolveParams{})
+	},
+	"invoices_resubmit": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Resubmit(ctx, sid, arquivixnfse.Document{})
+	},
+	"invoices_correct": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Correct(ctx, sid, "corrigir o endereço de entrega")
+	},
+	"invoices_discard": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Discard(ctx, sid)
+	},
+	"invoices_downloadEventXml": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.EventXML(ctx, sid, sid)
+	},
+	"invoices_sync": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Sync(ctx, sid)
+	},
+	"invoices_getByExternalId": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.GetByExternalID(ctx, sid)
+	},
+	"invoices_listInutilizations": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _, _ = c.Invoices.ListInutilizations(ctx, arquivixnfse.NfeInutilizationListParams{Type: arquivixnfse.NfeTypeNFe})
+	},
+	"invoices_createInutilization": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.CreateInutilization(ctx, arquivixnfse.NfeInutilizationCreateParams{Type: arquivixnfse.NfeTypeNFe}, "k")
+	},
+	"invoices_downloadInutilizationXml": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.InutilizationXML(ctx, sid, arquivixnfse.NfeTypeNFe)
+	},
+	"invoices_numberGaps": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.NumberGaps(ctx, arquivixnfse.NfeNumberingParams{Type: arquivixnfse.NfeTypeNFe})
+	},
+	"invoices_numbering": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Numbering(ctx, arquivixnfse.NfeNumberingParams{Type: arquivixnfse.NfeTypeNFCe})
+	},
+	"invoices_validate": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.Validate(ctx, arquivixnfse.Document{}, nil)
+	},
 }
 
 type specOperation struct {
@@ -383,8 +488,8 @@ func expectedPath(template string) string {
 
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
-	if len(ops) != 94 {
-		t.Fatalf("expected 94 operations in spec/openapi.json (contract 0.3.0), got %d: update the SDK and this count together", len(ops))
+	if len(ops) != 129 {
+		t.Fatalf("expected 129 operations in spec/openapi.json (contract 0.4.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}

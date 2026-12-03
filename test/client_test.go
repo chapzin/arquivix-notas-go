@@ -154,11 +154,14 @@ func TestHealthLiveReturnsRawObject(t *testing.T) {
 }
 
 func TestVersionAndWebhookEvents(t *testing.T) {
-	if arquivixnfse.Version != "0.3.0" {
-		t.Errorf("expected Version 0.3.0, got %q", arquivixnfse.Version)
+	if arquivixnfse.Version != "0.4.0" {
+		t.Errorf("expected Version 0.4.0, got %q", arquivixnfse.Version)
 	}
-	if len(arquivixnfse.WebhookEvents) != 12 {
-		t.Fatalf("expected 12 webhook events, got %d", len(arquivixnfse.WebhookEvents))
+	if len(arquivixnfse.WebhookEvents) != 50 {
+		t.Fatalf("expected 50 webhook events, got %d", len(arquivixnfse.WebhookEvents))
+	}
+	if arquivixnfse.WebhookEvents[49] != "cte.document.corrected" {
+		t.Errorf("expected last event cte.document.corrected, got %q", arquivixnfse.WebhookEvents[49])
 	}
 	if arquivixnfse.WebhookEvents[8] != "nfse.invoice.fiscal_discrepancy" {
 		t.Errorf("expected event 9 nfse.invoice.fiscal_discrepancy, got %q", arquivixnfse.WebhookEvents[8])

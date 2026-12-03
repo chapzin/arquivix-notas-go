@@ -84,6 +84,10 @@ func deliveryListQuery(params *DeliveryListParams) url.Values {
 	}
 	queryAddInt(query, "hours", params.Hours)
 	queryAdd(query, "environment", string(params.Environment))
+	queryAdd(query, "invoice_id", params.InvoiceID)
+	queryAdd(query, "document_id", params.DocumentID)
+	queryAdd(query, "event_type", string(params.EventType))
+	queryAdd(query, "status", params.Status)
 	queryAddInt(query, "limit", params.Limit)
 	queryAdd(query, "cursor", params.Cursor)
 	return query

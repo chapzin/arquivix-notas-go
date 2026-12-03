@@ -26,6 +26,7 @@ func scheduleListQuery(params *ScheduleListParams) url.Values {
 	}
 	queryAdd(query, "status", string(params.Status))
 	queryAdd(query, "companyId", params.CompanyID)
+	queryAdd(query, "type", params.Type)
 	queryAddInt(query, "limit", params.Limit)
 	queryAdd(query, "cursor", params.Cursor)
 	return query

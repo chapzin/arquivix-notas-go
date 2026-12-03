@@ -6,6 +6,26 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0 (2026-12-03)
+
+Follows the public API contract 0.4.0 (`spec/openapi.json`, 129 operations, 50 webhook events).
+
+### Added
+
+- `Companies.RevenueSummary(ctx, id, *RevenueSummaryParams)` (`GET /companies/{id}/revenue-summary`): revenue of the year against the limit of the regime, month by month, with top customers and services (`RevenueSummary`).
+- NF-e and NFC-e (homologação only for now): `Invoices.CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML`; `Companies.GetNfeSettings` / `UpdateNfeSettings`.
+- CT-e (homologação only for now): new `client.Cte` with `Readiness`, `Create`, `List`, `Iterate`, `Get`, `Resubmit`, `Cancel`, `Correct`, `Discard`, `Sync`, `Events`, `EventXML`, `PDF`, `XML`.
+- `DPSSequence.Check` / `Confirm`, `Certificates.Procurador`, `IntegrationOperations.ListPending|Get|Resolve|Ignore`, `ServiceFavorites.ListKind`, `Schedules.ListRunsOfType`.
+- New filters: `InvoiceListParams.Type` / `Origin`, `ScheduleListParams.Type`, `DeliveryListParams.InvoiceID` / `DocumentID` / `EventType` / `Status`.
+- `WebhookEvents` has the 50 events of the contract (`nfe.*`, `nfce.*`, `cte.*`).
+- Preview, outside the contract: `client.ServiceCodes.Suggest` for `GET /service-codes/suggest`. The route is not published yet and may answer `404` until it is.
+- `README.pt-BR.md`.
+
+### Changed
+
+- `InvoiceCustomerAddress` follows the contract: `Country` and `MunicipalityCode` were removed; `Number`, `Complement`, `District` and `CityCode` were added. When an address is sent, every field but `Complement` is required.
+- The NF-e, NFC-e and CT-e payloads are typed as `Document` (`map[string]any`) for now.
+
 ## 0.3.0
 
 Follows the public API contract 0.3.0 (OpenAPI at <https://notas.arquivix.com/openapi.json>, vendored in `spec/openapi.json`). The SDK now covers all 94 operations.
@@ -16,7 +36,7 @@ Follows the public API contract 0.3.0 (OpenAPI at <https://notas.arquivix.com/op
 - `Invoices.SendEmail` takes `*InvoiceEmailParams` (optional destination) before the idempotency key.
 - `CreditBalance`: removed `OverageUnits`, `OverageAmountCents` and `TenantID`; added `PlanRemaining` and `AvulsoBalance`; `Balance` is an `int` and includes loose notes. `CreditTransaction.Amount` is an `int`.
 - `BillingUsage`: removed `OverageUnits` and `OverageAmountCents`; added `AvulsoBalance`. `BillingSubscription` gained `StripePortalAvailable`, `StripeSubscription` and `PixSubscription`.
-- Plan slugs are now `free`, `self-hosted`, `solo`, `equipe`, `empresa` and `escala` (they were `developer`, `growth`, `scale`, `volume`). Slugs are open strings.
+- Plan slugs are now `free`, `solo`, `equipe`, `empresa` and `escala` (they were `developer`, `growth`, `scale`, `volume`). Slugs are open strings.
 - `ThroughputRPS` of `CreditPlan` is a `float64`; `WebhookDelivery.ResponseBody` is a `string`.
 - `InvoiceCustomerInput.TaxID` is optional (a foreign customer has none).
 

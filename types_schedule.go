@@ -39,8 +39,10 @@ type Schedule struct {
 type ScheduleListParams struct {
 	Status    ScheduleStatus
 	CompanyID string
-	Limit     int
-	Cursor    string
+	// Type is "nfse" or "nfe".
+	Type   string
+	Limit  int
+	Cursor string
 }
 
 // ScheduleUpdateParams are the fields accepted by Schedules.Update; the change

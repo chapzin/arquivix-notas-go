@@ -12,7 +12,7 @@ type BillingPlanResponse struct {
 
 // BillingPlan is the plan descriptor. Fields use snake_case wire names.
 type BillingPlan struct {
-	// Slug is an open string: free, self-hosted, solo, equipe, empresa or escala
+	// Slug is an open string: free, solo, equipe, empresa or escala
 	// today. Do not hard-code the list.
 	Slug               string `json:"slug"`
 	Name               string `json:"name"`

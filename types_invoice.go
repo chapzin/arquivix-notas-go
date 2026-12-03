@@ -66,15 +66,18 @@ type InvoiceCustomerInput struct {
 	Foreign *ForeignCustomer        `json:"foreign,omitempty"`
 }
 
-// InvoiceCustomerAddress is the optional customer address. All fields are
-// optional; empty fields are omitted from the request.
+// InvoiceCustomerAddress is the optional customer address. When sent, every
+// field but Complement is required by the API (CityCode is the 7-digit IBGE
+// code, Zip the 8-digit CEP).
 type InvoiceCustomerAddress struct {
-	Street           string `json:"street,omitempty"`
-	City             string `json:"city,omitempty"`
-	State            string `json:"state,omitempty"`
-	Zip              string `json:"zip,omitempty"`
-	Country          string `json:"country,omitempty"`
-	MunicipalityCode string `json:"municipalityCode,omitempty"`
+	Street     string `json:"street,omitempty"`
+	Number     string `json:"number,omitempty"`
+	Complement string `json:"complement,omitempty"`
+	District   string `json:"district,omitempty"`
+	Zip        string `json:"zip,omitempty"`
+	CityCode   string `json:"cityCode,omitempty"`
+	City       string `json:"city,omitempty"`
+	State      string `json:"state,omitempty"`
 }
 
 // ForeignCustomer is a customer outside Brazil. Identify it with TaxID or with
@@ -211,8 +214,12 @@ type InvoiceListParams struct {
 	ExternalID string
 	// CustomerTaxID filters by the customer CPF or CNPJ (digits).
 	CustomerTaxID string
-	Limit         int
-	Cursor        string
+	// Type is "nfse", "nfe", "nfce" or "all".
+	Type string
+	// Origin is "dashboard", "api", "integration", "schedule" or "import".
+	Origin string
+	Limit  int
+	Cursor string
 }
 
 // Invoice is a fiscal invoice. Nullable server fields map to their zero
