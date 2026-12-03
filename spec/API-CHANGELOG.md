@@ -1,8 +1,18 @@
 # Public API changelog
 
-What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs), so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
+What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs) up to the current `0.6.0`, so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
+
+## After 0.6.0 (same `info.version`, 2026-12-03)
+
+The file was regenerated after 0.6.0 without a version bump: still **146 operations**, all changes additive or in descriptions. Treat `code` and enum values as open strings.
+
+- **Invoice rejections explained:** `ExplainedError` (in `Invoice`) gains `tela` (`nota.cliente`, `nota.servico`, `nota.data`, `empresa`, `empresa.numeracao`, `empresa.certificado` or null: the panel screen where it is fixed) and `onde_corrigir` (plain Portuguese, nullable); both are in `required`. `acao` gains `falar_com_suporte`.
+- **Calculation:** `InvoiceCalculation.pendencias` also carries the MEI note about the customer (field `customer`, Res. CGSN 140/2018, art. 106, II). Still warnings only.
+- **Municipality agreement:** `MunicipalityAgreement.status` gains `no_national_issuer` (municipality not set up for the national issuers, E0039).
+- **Revenue summary:** `RevenueSummary` gains `limite_base` (`producao`): the limit fields count only `live` notes; in test they come from the production company of the same tenant and CNPJ.
+- **Error codes in descriptions:** every top-level code cited in a description now has the `ERROR_` prefix the API answers (for example `403 ERROR_USER_REQUIRED`, `404 ERROR_NO_PLAN_ASSIGNED`, `422 ERROR_PACKAGE_TOO_LARGE`). The codes did not change; only the documentation was wrong.
 
 ## 0.6.0 (2026-12-03)
 
