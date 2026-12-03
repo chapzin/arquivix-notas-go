@@ -153,13 +153,29 @@ func TestOverviewSourceAndMixedRecentInvoices(t *testing.T) {
 
 func TestRevenueSummaryOrigem(t *testing.T) {
 	var call capture
-	client := single(t, &call, http.StatusOK, `{"data": {"origem": "externa", "faturado_ano": 1500.5,
+	client := single(t, &call, http.StatusOK, `{"data": {"origem": "externa", "limite_base": "producao", "faturado_ano": 1500.5,
 		"faturado_por_origem": {"arquivix": 8000, "externa": 1500.5}}}`)
 	summary, err := client.Companies.RevenueSummary(context.Background(), "co_1", &arquivixnfse.RevenueSummaryParams{Year: 2026, Origem: "externa"})
 	if err != nil || !strings.Contains(call.query, "origem=externa") || !strings.Contains(call.query, "year=2026") {
 		t.Fatalf("unexpected request %v %s", err, call.query)
 	}
-	if summary.Origem != "externa" || summary.FaturadoPorOrigem.Arquivix != 8000 || summary.FaturadoPorOrigem.Externa != 1500.5 {
+	if summary.Origem != "externa" || summary.LimiteBase != "producao" || summary.FaturadoPorOrigem.Arquivix != 8000 || summary.FaturadoPorOrigem.Externa != 1500.5 {
 		t.Errorf("unexpected summary %+v", summary)
+	}
+}
+
+func TestInvoiceExplainedErrorTela(t *testing.T) {
+	var call capture
+	client := single(t, &call, http.StatusOK, `{"data": {"id": "inv_1", "status": "rejected", "explainedError": {
+		"codigo": "E0014", "mensagem_leiga": "Número já usado", "campo": "numeracao",
+		"tela": "empresa.numeracao", "onde_corrigir": "Na página da empresa, em Numeração",
+		"acao": "corrigir_campo", "reconhecido": true, "mensagem_original": null}}}`)
+	invoice, err := client.Invoices.Get(context.Background(), "inv_1")
+	if err != nil || invoice.ExplainedError == nil {
+		t.Fatalf("unexpected %v %+v", err, invoice)
+	}
+	e := invoice.ExplainedError
+	if e.Tela == nil || *e.Tela != "empresa.numeracao" || e.OndeCorrigir == nil || *e.OndeCorrigir != "Na página da empresa, em Numeração" {
+		t.Errorf("unexpected explained error %+v", e)
 	}
 }

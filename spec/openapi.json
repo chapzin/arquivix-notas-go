@@ -98,7 +98,7 @@
   "paths": {
     "/billing/plan": {
       "get": {
-        "description": "Fields are `snake_case`. Answers 404 `NO_PLAN_ASSIGNED` when the workspace has no plan.\n\nPermission: `billing.view`.",
+        "description": "Fields are `snake_case`. Answers 404 `ERROR_NO_PLAN_ASSIGNED` when the workspace has no plan.\n\nPermission: `billing.view`.",
         "operationId": "billing_getPlan",
         "responses": {
           "200": {
@@ -226,7 +226,7 @@
     },
     "/cnpj/{cnpj}": {
       "get": {
-        "description": "Public registry data of a CNPJ (names, address, Simples/MEI, situation, activities/CNAE and a suggested service code), to pre-fill a company or a customer. Answers 400 `CNPJ_INVALID` for a malformed CNPJ and 404 `CNPJ_NOT_FOUND` when the registry does not know the CNPJ and 503 `CNPJ_LOOKUP_UNAVAILABLE` when it has no answer right now. 20 requests per minute.\n\nPermission: `nfse.companies.manage` or `nfse.invoices.issue` or `nfe.documents.issue`.",
+        "description": "Public registry data of a CNPJ (names, address, Simples/MEI, situation, activities/CNAE and a suggested service code), to pre-fill a company or a customer. Answers 400 `ERROR_CNPJ_INVALID` for a malformed CNPJ and 404 `ERROR_CNPJ_NOT_FOUND` when the registry does not know the CNPJ and 503 `ERROR_CNPJ_LOOKUP_UNAVAILABLE` when it has no answer right now. 20 requests per minute.\n\nPermission: `nfse.companies.manage` or `nfse.invoices.issue` or `nfe.documents.issue`.",
         "operationId": "cnpj_lookup",
         "parameters": [
           {
@@ -1206,7 +1206,7 @@
     },
     "/companies/{companyId}/invoice-package": {
       "get": {
-        "description": "Authorized and cancelled notes by competence month, at most 500 (422 PACKAGE_TOO_LARGE above that). resumo.csv is the last file of the ZIP: a ZIP without it is incomplete. 10 packages per hour per workspace.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Authorized and cancelled notes by competence month, at most 500 (422 ERROR_PACKAGE_TOO_LARGE above that). resumo.csv is the last file of the ZIP: a ZIP without it is incomplete. 10 packages per hour per workspace.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "invoicePackage_download",
         "parameters": [
           {
@@ -2010,7 +2010,7 @@
         ]
       },
       "put": {
-        "description": "Use it when the company already issued notes in another system or in the Portal Nacional, so the next DPS does not repeat a number the Receita has (`E0014`). It only moves forward: a lower number answers 422 `DPS_NUMBER_BELOW_CURRENT`.\n\nPermission: `nfse.companies.manage`.",
+        "description": "Use it when the company already issued notes in another system or in the Portal Nacional, so the next DPS does not repeat a number the Receita has (`E0014`). It only moves forward: a lower number answers 422 `ERROR_DPS_NUMBER_BELOW_CURRENT`.\n\nPermission: `nfse.companies.manage`.",
         "operationId": "dpsSequence_set",
         "parameters": [
           {
@@ -2105,7 +2105,7 @@
     },
     "/companies/{id}/dps-sequence/check": {
       "post": {
-        "description": "Asks the government whether the next DPS numbers (up to 20 in a row) were already used. It only reads: it issues nothing and changes no number. 503 `DPS_NUMBERING_CHECK_UNAVAILABLE` means the government gave no answer: try again later.\n\nPermission: `nfse.companies.manage`.",
+        "description": "Asks the government whether the next DPS numbers (up to 20 in a row) were already used. It only reads: it issues nothing and changes no number. 503 `ERROR_DPS_NUMBERING_CHECK_UNAVAILABLE` means the government gave no answer: try again later.\n\nPermission: `nfse.companies.manage`.",
         "operationId": "dpsSequence_check",
         "parameters": [
           {
@@ -2187,7 +2187,7 @@
     },
     "/companies/{id}/dps-sequence/confirm": {
       "post": {
-        "description": "Marks the numbering as checked, so the first note is not held back. With `lastNumber` it first moves the numbering forward (never back; a lower number answers 422 `DPS_NUMBER_BELOW_CURRENT`).\n\nPermission: `nfse.companies.manage`.",
+        "description": "Marks the numbering as checked, so the first note is not held back. With `lastNumber` it first moves the numbering forward (never back; a lower number answers 422 `ERROR_DPS_NUMBER_BELOW_CURRENT`).\n\nPermission: `nfse.companies.manage`.",
         "operationId": "dpsSequence_confirm",
         "parameters": [
           {
@@ -2638,7 +2638,7 @@
         ]
       },
       "put": {
-        "description": "Sets the NF-e settings of the company. The state registration is validated for the state of the company (422 `STATE_REGISTRATION_INVALID`); left out, the IE the SEFAZ has for the CNPJ is used when there is exactly one enabled (else 422 `STATE_REGISTRATION_REQUIRED`). The saved IE is checked at the SEFAZ cadastro: a refusal comes as `registrationWarning`, never as an error. Fields left out take their defaults.\n\nPermission: `nfe.documents.manage`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Sets the NF-e settings of the company. The state registration is validated for the state of the company (422 `ERROR_STATE_REGISTRATION_INVALID`); left out, the IE the SEFAZ has for the CNPJ is used when there is exactly one enabled (else 422 `ERROR_STATE_REGISTRATION_REQUIRED`). The saved IE is checked at the SEFAZ cadastro: a refusal comes as `registrationWarning`, never as an error. Fields left out take their defaults.\n\nPermission: `nfe.documents.manage`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "companies_updateNfeSettings",
         "parameters": [
           {
@@ -3070,7 +3070,7 @@
         ]
       },
       "put": {
-        "description": "Sets the Pix key of the company: `cpf`, `cnpj`, `email`, `phone` (area code and number; `+55` is added) or `random` (the UUID the bank gave). A malformed key is `422 PIX_KEY_INVALID`. A key other than the CNPJ of the company needs `declaredByOwner: true` (else `422 PIX_KEY_DECLARATION_REQUIRED`) and comes back with a `warning`.\n\nPermission: `nfse.companies.manage`.",
+        "description": "Sets the Pix key of the company: `cpf`, `cnpj`, `email`, `phone` (area code and number; `+55` is added) or `random` (the UUID the bank gave). A malformed key is `422 ERROR_PIX_KEY_INVALID`. A key other than the CNPJ of the company needs `declaredByOwner: true` (else `422 ERROR_PIX_KEY_DECLARATION_REQUIRED`) and comes back with a `warning`.\n\nPermission: `nfse.companies.manage`.",
         "operationId": "companies_setPixKey",
         "parameters": [
           {
@@ -3165,7 +3165,7 @@
     },
     "/companies/{id}/revenue-summary": {
       "get": {
-        "description": "How much the company billed in NFS-e in a calendar year (authorized notes by competence date; cancelled ones stay out and a replaced note counts once), month by month, against the revenue limit of its tax regime: `limite_vigente`, `percentual_usado`, `projecao_ano` and `faixa` (`atencao` from 80%, `passou` above the limit). NFS-e the company issued outside Arquivix Notas and that were imported from the national portal count too (`origem=externa`); `origem` filters `faturado_ano`, `por_mes` and the tops, while the limit fields always add both origins. For a MEI in its opening year the limit is proportional to the months since the opening month, read from the public CNPJ registry. Also the 5 customers and 5 services with the highest totals. Values in reais.\n\nPermission: `nfse.companies.view`.",
+        "description": "How much the company billed in NFS-e in a calendar year (authorized notes by competence date; cancelled ones stay out and a replaced note counts once), month by month, against the revenue limit of its tax regime: `limite_vigente`, `percentual_usado`, `projecao_ano` and `faixa` (`atencao` from 80%, `passou` above the limit). NFS-e the company issued outside Arquivix Notas and that were imported from the national portal count too (`origem=externa`); `origem` filters `faturado_ano`, `por_mes` and the tops, while the limit fields always add both origins. The limit fields count only production notes (`limite_base: producao`): in the test environment they come from the production company with the same CNPJ, or count 0 without one, and the totals and tops show the test notes. For a MEI in its opening year the limit is proportional to the months since the opening month, read from the public CNPJ registry. Also the 5 customers and 5 services with the highest totals. Values in reais.\n\nPermission: `nfse.companies.view`.",
         "operationId": "companies_revenueSummary",
         "parameters": [
           {
@@ -4204,7 +4204,7 @@
         ]
       },
       "post": {
-        "description": "Issues a road CT-e (model 57) for a carrier company. The answer is `202` with `{ id, status: \"queued\" }`; a worker numbers it (series 1), signs it and sends it to the SVRS (`CTeRecepcaoSincV4`). The result comes by webhook (`cte.document.*`) or by `GET /cte/{id}`. `Idempotency-Key` is **required** (`400 IDEMPOTENCY_KEY_REQUIRED`): the same key with the same body answers `200` with `replayed: true`, with another body `409 IDEMPOTENCY_KEY_REUSED`. Invalid content answers `422` and nothing is saved or charged. In `live`, each accepted CT-e reserves one credit (same price as an NF-e), given back if it ends rejected, denied or discarded; production answers `422 CTE_PRODUCTION_DISABLED` until it is turned on. A Simples Nacional carrier (CRT 1) sends no IBSCBS group (optional in the NT 2026.005). The company must be credentialed for CT-e at the SEFAZ: check `GET /cte/readiness` first (cStat 203 otherwise).\n\nPermission: `nfe.documents.issue`.",
+        "description": "Issues a road CT-e (model 57) for a carrier company. The answer is `202` with `{ id, status: \"queued\" }`; a worker numbers it (series 1), signs it and sends it to the SVRS (`CTeRecepcaoSincV4`). The result comes by webhook (`cte.document.*`) or by `GET /cte/{id}`. `Idempotency-Key` is **required** (`400 ERROR_IDEMPOTENCY_KEY_REQUIRED`): the same key with the same body answers `200` with `replayed: true`, with another body `409 ERROR_IDEMPOTENCY_KEY_REUSED`. Invalid content answers `422` and nothing is saved or charged. In `live`, each accepted CT-e reserves one credit (same price as an NF-e), given back if it ends rejected, denied or discarded; production answers `422 ERROR_CTE_PRODUCTION_DISABLED` until it is turned on. A Simples Nacional carrier (CRT 1) sends no IBSCBS group (optional in the NT 2026.005). The company must be credentialed for CT-e at the SEFAZ: check `GET /cte/readiness` first (cStat 203 otherwise).\n\nPermission: `nfe.documents.issue`.",
         "operationId": "cte_create",
         "parameters": [
           {
@@ -4401,7 +4401,7 @@
         ]
       },
       "put": {
-        "description": "Only for a CT-e in `rejected`. The body is the same as `POST /cte`: it replaces the content, keeps the **number** and draws a new key (the CT-e has no inutilization: a number is reused or discarded). Answers `202` (`queued`). In `live` it reserves one credit again. Any other state answers `409 CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.issue`.",
+        "description": "Only for a CT-e in `rejected`. The body is the same as `POST /cte`: it replaces the content, keeps the **number** and draws a new key (the CT-e has no inutilization: a number is reused or discarded). Answers `202` (`queued`). In `live` it reserves one credit again. Any other state answers `409 ERROR_CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.issue`.",
         "operationId": "cte_resubmit",
         "parameters": [
           {
@@ -4499,7 +4499,7 @@
     },
     "/cte/{id}/cancel": {
       "post": {
-        "description": "Only for a CT-e in `authorized`: sends the cancellation event 110111 with the justification (15 to 255 characters; otherwise `422 CTE_VALIDATION_FAILED` with the detail `CTE_JUSTIFICATION_LENGTH`). Answers `202` with the event; the CT-e goes to `cancelling` and the answer comes by webhook (`cte.document.cancelled`, or `cte.document.cancellation_rejected` with the SVRS reason, and the CT-e goes back to `authorized`). If the SVRS does not answer, the event stays `pending_check` and Arquivix Notas checks by the key. Cancelling does not give the credit back. A CT-e with a correction letter (registered or still pending) cannot be cancelled: `409 CTE_CANCEL_AFTER_CORRECTION`, because the SVRS answers rejection 523. Any other state answers `409 CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Only for a CT-e in `authorized`: sends the cancellation event 110111 with the justification (15 to 255 characters; otherwise `422 ERROR_CTE_VALIDATION_FAILED` with the detail `ERROR_CTE_JUSTIFICATION_LENGTH`). Answers `202` with the event; the CT-e goes to `cancelling` and the answer comes by webhook (`cte.document.cancelled`, or `cte.document.cancellation_rejected` with the SVRS reason, and the CT-e goes back to `authorized`). If the SVRS does not answer, the event stays `pending_check` and Arquivix Notas checks by the key. Cancelling does not give the credit back. A CT-e with a correction letter (registered or still pending) cannot be cancelled: `409 ERROR_CTE_CANCEL_AFTER_CORRECTION`, because the SVRS answers rejection 523. Any other state answers `409 ERROR_CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "cte_cancel",
         "parameters": [
           {
@@ -4597,7 +4597,7 @@
     },
     "/cte/{id}/correction": {
       "post": {
-        "description": "Only for a CT-e in `authorized`: sends a correction letter (event 110110) with 1 to 20 fields (`group`, `field`, `value`, optional `item`), as the `infCorrecao` of the CT-e. It cannot change values, taxes, parties or dates. Each letter takes the next sequence; the 21st answers `422 CTE_VALIDATION_FAILED` with the detail `CTE_CORRECTION_LIMIT`. Answers `202` with the event in `pending`; the result comes by webhook (`cte.document.corrected`). Costs no credit.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Only for a CT-e in `authorized`: sends a correction letter (event 110110) with 1 to 20 fields (`group`, `field`, `value`, optional `item`), as the `infCorrecao` of the CT-e. It cannot change values, taxes, parties or dates. Each letter takes the next sequence; the 21st answers `422 ERROR_CTE_VALIDATION_FAILED` with the detail `ERROR_CTE_CORRECTION_LIMIT`. Answers `202` with the event in `pending`; the result comes by webhook (`cte.document.corrected`). Costs no credit.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "cte_correct",
         "parameters": [
           {
@@ -4695,7 +4695,7 @@
     },
     "/cte/{id}/discard": {
       "post": {
-        "description": "Gives up a CT-e in `rejected` (it becomes `discarded`; the credit was already given back). Any other state answers `409 CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Gives up a CT-e in `rejected` (it becomes `discarded`; the credit was already given back). Any other state answers `409 ERROR_CTE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "cte_discard",
         "parameters": [
           {
@@ -4859,7 +4859,7 @@
     },
     "/cte/{id}/events/{eventId}/xml": {
       "get": {
-        "description": "The `procEventoCTe` of a registered event: the signed request followed by the SVRS answer. `409 DOCUMENTS_NOT_READY` while the event is not registered.\n\nPermission: `nfe.documents.view`.",
+        "description": "The `procEventoCTe` of a registered event: the signed request followed by the SVRS answer. `409 ERROR_DOCUMENTS_NOT_READY` while the event is not registered.\n\nPermission: `nfe.documents.view`.",
         "operationId": "cte_downloadEventXml",
         "parameters": [
           {
@@ -4947,7 +4947,7 @@
     },
     "/cte/{id}/pdf": {
       "get": {
-        "description": "The DACTE, A4, with the QR Code and the barcode of the key. A test company gets `SEM VALOR FISCAL`; a cancelled CT-e gets `CANCELADO`. `409 DOCUMENTS_NOT_READY` before the authorization.\n\nPermission: `nfe.documents.view`.",
+        "description": "The DACTE, A4, with the QR Code and the barcode of the key. A test company gets `SEM VALOR FISCAL`; a cancelled CT-e gets `CANCELADO`. `409 ERROR_DOCUMENTS_NOT_READY` before the authorization.\n\nPermission: `nfe.documents.view`.",
         "operationId": "cte_downloadPdf",
         "parameters": [
           {
@@ -5110,7 +5110,7 @@
     },
     "/cte/{id}/xml": {
       "get": {
-        "description": "The `cteProc` (signed CT-e followed by the SVRS protocol) of an authorized, cancelling or cancelled CT-e. For a `rejected` CT-e it is the signed XML the SVRS refused, with no protocol (file `cte-rejeitado-<number>.xml`). Any other state answers `409 DOCUMENTS_NOT_READY`.\n\nPermission: `nfe.documents.view`.",
+        "description": "The `cteProc` (signed CT-e followed by the SVRS protocol) of an authorized, cancelling or cancelled CT-e. For a `rejected` CT-e it is the signed XML the SVRS refused, with no protocol (file `cte-rejeitado-<number>.xml`). Any other state answers `409 ERROR_DOCUMENTS_NOT_READY`.\n\nPermission: `nfe.documents.view`.",
         "operationId": "cte_downloadXml",
         "parameters": [
           {
@@ -8286,7 +8286,7 @@
     },
     "/integrations/operations/{id}/ignore": {
       "post": {
-        "description": "Marks a sale as one that needs no invoice (`blockReason` `ignored_by_user`). The reason is kept in the audit trail. Answers 409 `OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
+        "description": "Marks a sale as one that needs no invoice (`blockReason` `ignored_by_user`). The reason is kept in the audit trail. Answers 409 `ERROR_OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
         "operationId": "integrationOperations_ignore",
         "parameters": [
           {
@@ -8381,7 +8381,7 @@
     },
     "/integrations/operations/{id}/resolve": {
       "post": {
-        "description": "Completes the data of a sale that waits for you (customer with CPF/CNPJ, name, e-mail and address; service code and description; whether to e-mail the invoice) and issues its invoice. Safe to repeat: a sale never gets two invoices. Answers 409 `OPERATION_HAS_INVOICE`, `OPERATION_NOT_RESOLVABLE` or `OPERATION_REQUEST_FIXED`, and 400 `INVALID_TAX_ID`.\n\nPermission: `integrations.manage`.",
+        "description": "Completes the data of a sale that waits for you (customer with CPF/CNPJ, name, e-mail and address; service code and description; whether to e-mail the invoice) and issues its invoice. Safe to repeat: a sale never gets two invoices. Answers 409 `ERROR_OPERATION_HAS_INVOICE`, `ERROR_OPERATION_NOT_RESOLVABLE` or `ERROR_OPERATION_REQUEST_FIXED`, and 400 `ERROR_INVALID_TAX_ID`.\n\nPermission: `integrations.manage`.",
         "operationId": "integrationOperations_resolve",
         "parameters": [
           {
@@ -8476,7 +8476,7 @@
     },
     "/integrations/operations/{id}/retry": {
       "post": {
-        "description": "Tries to issue the invoice of an operation again. Answers 409 `OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
+        "description": "Tries to issue the invoice of an operation again. Answers 409 `ERROR_OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
         "operationId": "integrationOperations_retry",
         "parameters": [
           {
@@ -8863,7 +8863,7 @@
         ]
       },
       "post": {
-        "description": "Issues an NFS-e for a company. Issuing is asynchronous: the answer is 202 with the invoice `queued`, and the final result comes by webhook or by polling `GET /invoices/{id}`. In `live`, each accepted invoice reserves one credit. With `options.type` `SCHEDULE` or `RECURRING` nothing is issued now: the answer is the schedule (see Schedules). Send `Idempotency-Key` to make retries safe. A test key issues on the restricted-production environment, with no fiscal value.\n\n**With `type: \"nfe\"`:** Issues an NF-e (model 55, Simples Nacional, MEI, Lucro Presumido or Lucro Real, homologation only). A CRT 3 company sends `tax.icms`, `tax.ipi` and, when due, `tax.icms.st` and `tax.difal` on each item. The answer is asynchronous: `202` with the `id` and `status: queued`; the result comes by webhook (`nfe.document.*`) or by `GET /invoices/{id}`. Same body as `POST /invoices/validate`, which is the way to check a note without issuing it.\n\n`Idempotency-Key` (1 to 200 characters) is **required**: without it the answer is `400 IDEMPOTENCY_KEY_REQUIRED`. Repeating a key with the same body answers `200` with the same `id` and `replayed: true`; with another body, `409 IDEMPOTENCY_KEY_REUSED`.\n\nEverything that can be refused is refused here with `422` and nothing is saved or charged: `type` `validation` (fix the fields in `details`) or `configuration` (`COMPANY_NFE_INCOMPLETE`, `NFE_PRODUCTION_DISABLED`; a NFC-e from a state that has no NFC-e addresses yet answers `UF_NOT_ENABLED`). Every workspace can issue in `test`; in `live` the answer is `NFE_PRODUCTION_DISABLED` until production is turned on. In `live`, each accepted NF-e reserves one credit, given back if the note ends rejected, denied or discarded.\n\n**Scheduling an NF-e:** with `options.type` `SCHEDULE` or `RECURRING` (and `competenceDate` as the day of the first run) nothing is issued now: the whole NF-e is checked as `POST /invoices/validate` does, and the answer is `202` with the schedule (`type: \"nfe\"`). Each run, at 09:00 America/Sao_Paulo on business days, issues the NF-e as it was saved: items and prices stay as they are, because Arquivix Notas does not control stock. The credit is used at the run. If the SEFAZ is down at the run, the note is queued as usual; if the note is refused (invalid, company not ready, production closed, no credits), the attempt fails and the third failure in a row pauses the schedule. A NFC-e cannot be scheduled: it answers `422 INVOICE_OPERATION_NOT_SUPPORTED`.\n\n**With `type: \"nfce\"`:** Issues a NFC-e (model 65, sale to the final consumer inside the issuer state, Simples Nacional, MEI, Lucro Presumido or Lucro Real, homologation only, QR Code v3 online, no CSC). A CRT 3 company sends `tax.icms` (CST 00, 20, 40, 41, 60 or 90) on each item; `tax.ipi`, `tax.icms.st` and `tax.difal` answer `422 NFCE_SCOPE_NOT_SUPPORTED`. Same body as the dry-run `POST /invoices/validate` with `type: \"nfce\"`; the consumer is optional. Same rules as the NF-e: `Idempotency-Key` required, `202` with `{ type: \"nfce\", id, status: \"queued\" }`, the result by webhook (`nfce.document.*`) or `GET /invoices/{id}`, one credit reserved in `live`. The note carries `qrCode` and `urlChave` once the first attempt is built.\n\n**Off-line NFC-e (`contingency: \"offline\"`):** the PDV asks for the contingency `tpEmis` 9. Arquivix Notas numbers, signs and answers **`201` at once** with `{ type: \"nfce\", id, status: \"contingency_pending\", accessKey, qrCode, xmlUrl, pdfUrl }`; the DANFCE says \"EMITIDA EM CONTINGÊNCIA\". Nothing is sent to the SEFAZ in this call: Arquivix Notas transmits when the authority answers and warns by e-mail and by webhook `nfce.contingency.deadline_near` after 20 hours (the limit is 24). Without `contingency`, a company that turned on \"issue off-line automatically\" gets the same answer when the SEFAZ cannot be reached; otherwise the NFC-e goes the normal way. A state with no off-line QR Code address answers `422 NFCE_OFFLINE_NOT_AVAILABLE`. The note can still be rejected after it was handed to the consumer: fix it with `PUT /invoices/{id}` (only the description, barcode, NCM, CEST, unit and `additionalInfo` may change, `422 NFCE_CONTINGENCY_FIELD_LOCKED` otherwise).\n\nPermission: `nfse.invoices.issue` or `nfe.documents.issue`.",
+        "description": "Issues an NFS-e for a company. Issuing is asynchronous: the answer is 202 with the invoice `queued`, and the final result comes by webhook or by polling `GET /invoices/{id}`. In `live`, each accepted invoice reserves one credit. With `options.type` `SCHEDULE` or `RECURRING` nothing is issued now: the answer is the schedule (see Schedules). Send `Idempotency-Key` to make retries safe. A test key issues on the restricted-production environment, with no fiscal value.\n\n**With `type: \"nfe\"`:** Issues an NF-e (model 55, Simples Nacional, MEI, Lucro Presumido or Lucro Real, homologation only). A CRT 3 company sends `tax.icms`, `tax.ipi` and, when due, `tax.icms.st` and `tax.difal` on each item. The answer is asynchronous: `202` with the `id` and `status: queued`; the result comes by webhook (`nfe.document.*`) or by `GET /invoices/{id}`. Same body as `POST /invoices/validate`, which is the way to check a note without issuing it.\n\n`Idempotency-Key` (1 to 200 characters) is **required**: without it the answer is `400 ERROR_IDEMPOTENCY_KEY_REQUIRED`. Repeating a key with the same body answers `200` with the same `id` and `replayed: true`; with another body, `409 ERROR_IDEMPOTENCY_KEY_REUSED`.\n\nEverything that can be refused is refused here with `422` and nothing is saved or charged: `type` `validation` (fix the fields in `details`) or `configuration` (`ERROR_COMPANY_NFE_INCOMPLETE`, `ERROR_NFE_PRODUCTION_DISABLED`; a NFC-e from a state that has no NFC-e addresses yet answers `ERROR_UF_NOT_ENABLED`). Every workspace can issue in `test`; in `live` the answer is `ERROR_NFE_PRODUCTION_DISABLED` until production is turned on. In `live`, each accepted NF-e reserves one credit, given back if the note ends rejected, denied or discarded.\n\n**Scheduling an NF-e:** with `options.type` `SCHEDULE` or `RECURRING` (and `competenceDate` as the day of the first run) nothing is issued now: the whole NF-e is checked as `POST /invoices/validate` does, and the answer is `202` with the schedule (`type: \"nfe\"`). Each run, at 09:00 America/Sao_Paulo on business days, issues the NF-e as it was saved: items and prices stay as they are, because Arquivix Notas does not control stock. The credit is used at the run. If the SEFAZ is down at the run, the note is queued as usual; if the note is refused (invalid, company not ready, production closed, no credits), the attempt fails and the third failure in a row pauses the schedule. A NFC-e cannot be scheduled: it answers `422 ERROR_INVOICE_OPERATION_NOT_SUPPORTED`.\n\n**With `type: \"nfce\"`:** Issues a NFC-e (model 65, sale to the final consumer inside the issuer state, Simples Nacional, MEI, Lucro Presumido or Lucro Real, homologation only, QR Code v3 online, no CSC). A CRT 3 company sends `tax.icms` (CST 00, 20, 40, 41, 60 or 90) on each item; `tax.ipi`, `tax.icms.st` and `tax.difal` answer `422 ERROR_NFE_VALIDATION_FAILED` with `ERROR_NFCE_SCOPE_NOT_SUPPORTED` in `details`. Same body as the dry-run `POST /invoices/validate` with `type: \"nfce\"`; the consumer is optional. Same rules as the NF-e: `Idempotency-Key` required, `202` with `{ type: \"nfce\", id, status: \"queued\" }`, the result by webhook (`nfce.document.*`) or `GET /invoices/{id}`, one credit reserved in `live`. The note carries `qrCode` and `urlChave` once the first attempt is built.\n\n**Off-line NFC-e (`contingency: \"offline\"`):** the PDV asks for the contingency `tpEmis` 9. Arquivix Notas numbers, signs and answers **`201` at once** with `{ type: \"nfce\", id, status: \"contingency_pending\", accessKey, qrCode, xmlUrl, pdfUrl }`; the DANFCE says \"EMITIDA EM CONTINGÊNCIA\". Nothing is sent to the SEFAZ in this call: Arquivix Notas transmits when the authority answers and warns by e-mail and by webhook `nfce.contingency.deadline_near` after 20 hours (the limit is 24). Without `contingency`, a company that turned on \"issue off-line automatically\" gets the same answer when the SEFAZ cannot be reached; otherwise the NFC-e goes the normal way. A state with no off-line QR Code address answers `422 ERROR_NFCE_OFFLINE_NOT_AVAILABLE`. The note can still be rejected after it was handed to the consumer: fix it with `PUT /invoices/{id}` (only the description, barcode, NCM, CEST, unit and `additionalInfo` may change, `422 ERROR_NFCE_CONTINGENCY_FIELD_LOCKED` otherwise).\n\nPermission: `nfse.invoices.issue` or `nfe.documents.issue`.",
         "operationId": "invoices_create",
         "parameters": [
           {
@@ -9133,7 +9133,7 @@
         ]
       },
       "put": {
-        "description": "Only for an NF-e in `rejected`. The body is the same as `POST /invoices` with `type: \"nfe\"`: it replaces the content, keeps the **number** and draws a new key. Answers `202` (`queued`); the same body sent again answers `200` with `replayed: true`. In `live` it reserves one credit again (the rejection gave it back). Any other state answers `409 NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.issue`.",
+        "description": "Only for an NF-e in `rejected`. The body is the same as `POST /invoices` with `type: \"nfe\"`: it replaces the content, keeps the **number** and draws a new key. Answers `202` (`queued`); the same body sent again answers `200` with `replayed: true`. In `live` it reserves one credit again (the rejection gave it back). Any other state answers `409 ERROR_NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.issue`.",
         "operationId": "invoices_resubmit",
         "parameters": [
           {
@@ -9260,7 +9260,7 @@
     },
     "/invoices/{id}/cancel": {
       "post": {
-        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`. The id of an NFS-e imported from the national portal (`GET /external-invoices`) answers 409 `ERROR_EXTERNAL_INVOICE_READ_ONLY`: it is cancelled where it was issued.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
+        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`. The id of an NFS-e imported from the national portal (`GET /external-invoices`) answers 409 `ERROR_EXTERNAL_INVOICE_READ_ONLY`: it is cancelled where it was issued.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 ERROR_JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 ERROR_NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
         "operationId": "invoices_cancel",
         "parameters": [
           {
@@ -9405,7 +9405,7 @@
     },
     "/invoices/{id}/corrections": {
       "post": {
-        "description": "Only for an NF-e in `authorized`. The body is the correction (15 to 1000 characters, `422 CORRECTION_LENGTH`); it cannot change values, taxes, the parties or the dates. Each letter takes the next `sequence` (`nSeqEvento`), even if two arrive at once; the 21st answers `422 CORRECTION_LIMIT_REACHED`. Answers `202` with the event in `pending`; the result comes by webhook (`nfe.document.corrected`) and in `GET /invoices/{id}/events`. The newest letter replaces the earlier ones. A letter costs no credit and does not change the state of the NF-e. Any other state answers `409 NFE_INVALID_STATE`. A NFC-e has no correction letter: `422 INVOICE_OPERATION_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Only for an NF-e in `authorized`. The body is the correction (15 to 1000 characters, `422 ERROR_CORRECTION_LENGTH`); it cannot change values, taxes, the parties or the dates. Each letter takes the next `sequence` (`nSeqEvento`), even if two arrive at once; the 21st answers `422 ERROR_CORRECTION_LIMIT_REACHED`. Answers `202` with the event in `pending`; the result comes by webhook (`nfe.document.corrected`) and in `GET /invoices/{id}/events`. The newest letter replaces the earlier ones. A letter costs no credit and does not change the state of the NF-e. Any other state answers `409 ERROR_NFE_INVALID_STATE`. A NFC-e has no correction letter: `422 ERROR_INVOICE_OPERATION_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "invoices_correct",
         "parameters": [
           {
@@ -9500,7 +9500,7 @@
     },
     "/invoices/{id}/discard": {
       "post": {
-        "description": "Only for an NF-e in `rejected`: it ends `discarded` (the credit was already given back by the rejection). The number it used stays burned: it is a gap that an inutilization closes. Any other state answers `409 NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Only for an NF-e in `rejected`: it ends `discarded` (the credit was already given back by the rejection). The number it used stays burned: it is a gap that an inutilization closes. Any other state answers `409 ERROR_NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "invoices_discard",
         "parameters": [
           {
@@ -9585,7 +9585,7 @@
     },
     "/invoices/{id}/download-url": {
       "post": {
-        "description": "Returns a short-lived signed URL for the PDF or XML, to hand to a browser or another service without sharing the API key. The response is never cached.\n\n**For an NF-e:** A short-lived signed URL for the `xml` (the `nfeProc`) or the `pdf` (the DANFE), to hand to a browser or another service without sharing the API key. The response is never cached. Before the documents are ready, `409 DOCUMENTS_NOT_READY`.\n\n**For a NFC-e:** The `pdf` is the 80 mm DANFCE (the A4 sheet is only served by `GET /invoices/{id}/pdf?layout=a4`).\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
+        "description": "Returns a short-lived signed URL for the PDF or XML, to hand to a browser or another service without sharing the API key. The response is never cached.\n\n**For an NF-e:** A short-lived signed URL for the `xml` (the `nfeProc`) or the `pdf` (the DANFE), to hand to a browser or another service without sharing the API key. The response is never cached. Before the documents are ready, `409 ERROR_DOCUMENTS_NOT_READY`.\n\n**For a NFC-e:** The `pdf` is the 80 mm DANFCE (the A4 sheet is only served by `GET /invoices/{id}/pdf?layout=a4`).\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
         "operationId": "invoices_createDownloadUrl",
         "parameters": [
           {
@@ -9905,7 +9905,7 @@
     },
     "/invoices/{id}/events/{eventId}/xml": {
       "get": {
-        "description": "Only for an NF-e or NFC-e: the `procEventoNFe` of a registered cancellation or correction letter, the signed event followed by the SEFAZ answer with its `nProt`. `eventId` comes from `GET /invoices/{id}/events`. Before the SEFAZ registers it (or when it refused), `409 DOCUMENTS_NOT_READY`; an event of another note, `404`. An NFS-e answers `422 INVOICE_OPERATION_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.view`.",
+        "description": "Only for an NF-e or NFC-e: the `procEventoNFe` of a registered cancellation or correction letter, the signed event followed by the SEFAZ answer with its `nProt`. `eventId` comes from `GET /invoices/{id}/events`. Before the SEFAZ registers it (or when it refused), `409 ERROR_DOCUMENTS_NOT_READY`; an event of another note, `404`. An NFS-e answers `422 ERROR_INVOICE_OPERATION_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.view`.",
         "operationId": "invoices_downloadEventXml",
         "parameters": [
           {
@@ -10076,7 +10076,7 @@
         ]
       },
       "post": {
-        "description": "Marks an authorized NFS-e as paid (`paidAt`). The mark is manual: no payment provider is connected, so a Pix received is never reconciled automatically. Repeating it keeps the first date. A note that is not authorized is `409 INVOICE_NOT_PAYABLE`. NFS-e only.\n\nPermission: `nfse.invoices.issue`.",
+        "description": "Marks an authorized NFS-e as paid (`paidAt`). The mark is manual: no payment provider is connected, so a Pix received is never reconciled automatically. Repeating it keeps the first date. A note that is not authorized is `409 ERROR_INVOICE_NOT_PAYABLE`. NFS-e only.\n\nPermission: `nfse.invoices.issue`.",
         "operationId": "invoices_markPaid",
         "parameters": [
           {
@@ -10158,7 +10158,7 @@
     },
     "/invoices/{id}/pdf": {
       "get": {
-        "description": "The DANFSe PDF. Available once `documentsStatus` is `ready`.\n\n**For an NF-e:** The DANFE, portrait A4. A test company gets the mark `SEM VALOR FISCAL`; a cancelled NF-e gets `CANCELADA`. Available once `documentsReady` is `true`; before that, `409 DOCUMENTS_NOT_READY`. \n\n**For a NFC-e:** The DANFCE, the cupom of the sale: 80 mm wide (thermal-printer width, one page as tall as it needs) by default, or an A4 sheet with `?layout=a4`. The QR Code is drawn in the PDF. A test company gets `EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL`; a cancelled NFC-e gets `NFC-e CANCELADA`. Available once `documentsReady` is `true`; before that, `409 DOCUMENTS_NOT_READY`. `layout` is ignored for NFS-e and NF-e.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
+        "description": "The DANFSe PDF. Available once `documentsStatus` is `ready`.\n\n**For an NF-e:** The DANFE, portrait A4. A test company gets the mark `SEM VALOR FISCAL`; a cancelled NF-e gets `CANCELADA`. Available once `documentsReady` is `true`; before that, `409 ERROR_DOCUMENTS_NOT_READY`. \n\n**For a NFC-e:** The DANFCE, the cupom of the sale: 80 mm wide (thermal-printer width, one page as tall as it needs) by default, or an A4 sheet with `?layout=a4`. The QR Code is drawn in the PDF. A test company gets `EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL`; a cancelled NFC-e gets `NFC-e CANCELADA`. Available once `documentsReady` is `true`; before that, `409 ERROR_DOCUMENTS_NOT_READY`. `layout` is ignored for NFS-e and NF-e.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
         "operationId": "invoices_downloadPdf",
         "parameters": [
           {
@@ -10336,7 +10336,7 @@
     },
     "/invoices/{id}/substitute": {
       "post": {
-        "description": "Issues a new NFS-e that replaces an authorized one. Only the service description, the purchase order and the notes can change: for MEI and Simples Nacional the Sefin refuses a substitute that changes the customer, the competence date or the amount (rule E0061). The original is cancelled only after the substitute is authorized; a refusal leaves it authorized. The substitute uses a credit like any issued invoice. The id of an NFS-e imported from the national portal (GET /external-invoices) returns 409 EXTERNAL_INVOICE_READ_ONLY: it is replaced where it was issued.\n\nPermission: `nfse.invoices.issue`.",
+        "description": "Issues a new NFS-e that replaces an authorized one. Only the service description, the purchase order and the notes can change: for MEI and Simples Nacional the Sefin refuses a substitute that changes the customer, the competence date or the amount (rule E0061). The original is cancelled only after the substitute is authorized; a refusal leaves it authorized. The substitute uses a credit like any issued invoice. The id of an NFS-e imported from the national portal (GET /external-invoices) returns 409 ERROR_EXTERNAL_INVOICE_READ_ONLY: it is replaced where it was issued.\n\nPermission: `nfse.invoices.issue`.",
         "operationId": "invoices_substitute",
         "parameters": [
           {
@@ -10434,7 +10434,7 @@
     },
     "/invoices/{id}/sync": {
       "post": {
-        "description": "For an NF-e in `reconciliation_required` or `manual_review`: asks the SEFAZ what it has for the key and adopts it (authorized, denied or cancelled). If the SEFAZ still does not know the key after the waiting window, the **same** signed XML is sent again: the number and the key never change. An NF-e that is already settled is returned as it is; one still `queued`, `processing` or `retry_pending` answers `409 NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "For an NF-e in `reconciliation_required` or `manual_review`: asks the SEFAZ what it has for the key and adopts it (authorized, denied or cancelled). If the SEFAZ still does not know the key after the waiting window, the **same** signed XML is sent again: the number and the key never change. An NF-e that is already settled is returned as it is; one still `queued`, `processing` or `retry_pending` answers `409 ERROR_NFE_INVALID_STATE`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "invoices_sync",
         "parameters": [
           {
@@ -10519,7 +10519,7 @@
     },
     "/invoices/{id}/xml": {
       "get": {
-        "description": "The authorized NFS-e XML. Available once `documentsStatus` is `ready`. For a `rejected` NFS-e it is the DPS of the last attempt the Sefin refused (file `dps-rejeitada-<dpsId>.xml`), so the rejection can be checked; `404 DOCUMENT_NOT_AVAILABLE` when that DPS was not kept (a rejection before sending).\n\n**For an NF-e:** The `nfeProc`: the signed NF-e followed by the SEFAZ protocol, the file the customer keeps. Available once `documentsReady` is `true`; before that, `409 DOCUMENTS_NOT_READY`. For a `rejected` NF-e it is the signed XML the SEFAZ refused, with no protocol (file `nfe-rejeitada-<number>.xml`), so the rejection can be checked. It stays available after a cancellation (the cancellation XML is `GET /invoices/{id}/events/{eventId}/xml`). A NFC-e has the same `nfeProc`.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
+        "description": "The authorized NFS-e XML. Available once `documentsStatus` is `ready`. For a `rejected` NFS-e it is the DPS of the last attempt the Sefin refused (file `dps-rejeitada-<dpsId>.xml`), so the rejection can be checked; `404 ERROR_DOCUMENT_NOT_AVAILABLE` when that DPS was not kept (a rejection before sending).\n\n**For an NF-e:** The `nfeProc`: the signed NF-e followed by the SEFAZ protocol, the file the customer keeps. Available once `documentsReady` is `true`; before that, `409 ERROR_DOCUMENTS_NOT_READY`. For a `rejected` NF-e it is the signed XML the SEFAZ refused, with no protocol (file `nfe-rejeitada-<number>.xml`), so the rejection can be checked. It stays available after a cancellation (the cancellation XML is `GET /invoices/{id}/events/{eventId}/xml`). A NFC-e has the same `nfeProc`.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
         "operationId": "invoices_downloadXml",
         "parameters": [
           {
@@ -10835,7 +10835,7 @@
     },
     "/invoices/external/{externalId}": {
       "get": {
-        "description": "Finds a note by your own reference, the `externalId` you sent when issuing, and answers exactly like `GET /invoices/{id}`: the same body, with `type` telling NFS-e, NF-e or NFC-e. It searches every type your key can read, in the environment of the key.\n\nAn `externalId` is not unique. When more than one note has it, the answer is `409` with the code `EXTERNAL_ID_AMBIGUOUS` and `details`, an array with one entry per match (`id`, `type`, `status`, `createdAt`): read the one you want with `GET /invoices/{id}`. When none has it, `404`.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
+        "description": "Finds a note by your own reference, the `externalId` you sent when issuing, and answers exactly like `GET /invoices/{id}`: the same body, with `type` telling NFS-e, NF-e or NFC-e. It searches every type your key can read, in the environment of the key.\n\nAn `externalId` is not unique. When more than one note has it, the answer is `409` with the code `ERROR_EXTERNAL_ID_AMBIGUOUS` and `details`, an array with one entry per match (`id`, `type`, `status`, `createdAt`): read the one you want with `GET /invoices/{id}`. When none has it, `404`.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
         "operationId": "invoices_getByExternalId",
         "parameters": [
           {
@@ -11060,7 +11060,7 @@
         ]
       },
       "post": {
-        "description": "Voids the numbers `start` to `end` of a series that will never be used (the numbers of an NF-e that was `discarded`, or skipped). Answers `202` with the request in `pending`; the result comes by webhook (`nfe.inutilization.completed` or `nfe.inutilization.rejected`) and in `GET /invoices/inutilizations?type=nfe`. The range is refused with `409 INUTILIZATION_RANGE_IN_USE` when an NF-e that is not `discarded` holds a number in it, and with `409 INUTILIZATION_RANGE_OVERLAP` when another request, waiting or approved, covers part of it. A request voids at most 1000 numbers (`422 INUTILIZATION_RANGE_TOO_LARGE`) and may not start more than 1000 numbers after the last number used (`422 INUTILIZATION_RANGE_TOO_FAR`). A range that goes past the last number used raises the numbering to `end`, so the numbers voided are never emitted. The justification has 15 to 255 characters (`422 JUSTIFICATION_LENGTH`). `Idempotency-Key` is optional: repeating it with the same body answers `200` with `replayed: true`; with another body, `409 IDEMPOTENCY_KEY_REUSED`.\n\n**With `type: \"nfce\"`:** the same for the numbers of the NFC-e series (model 65, its own numbering); the webhooks are `nfce.inutilization.completed` and `nfce.inutilization.rejected`.\n\nPermission: `nfe.documents.manage`.",
+        "description": "Voids the numbers `start` to `end` of a series that will never be used (the numbers of an NF-e that was `discarded`, or skipped). Answers `202` with the request in `pending`; the result comes by webhook (`nfe.inutilization.completed` or `nfe.inutilization.rejected`) and in `GET /invoices/inutilizations?type=nfe`. The range is refused with `409 ERROR_INUTILIZATION_RANGE_IN_USE` when an NF-e that is not `discarded` holds a number in it, and with `409 ERROR_INUTILIZATION_RANGE_OVERLAP` when another request, waiting or approved, covers part of it. A request voids at most 1000 numbers (`422 ERROR_INUTILIZATION_RANGE_TOO_LARGE`) and may not start more than 1000 numbers after the last number used (`422 ERROR_INUTILIZATION_RANGE_TOO_FAR`). A range that goes past the last number used raises the numbering to `end`, so the numbers voided are never emitted. The justification has 15 to 255 characters (`422 ERROR_JUSTIFICATION_LENGTH`). `Idempotency-Key` is optional: repeating it with the same body answers `200` with `replayed: true`; with another body, `409 ERROR_IDEMPOTENCY_KEY_REUSED`.\n\n**With `type: \"nfce\"`:** the same for the numbers of the NFC-e series (model 65, its own numbering); the webhooks are `nfce.inutilization.completed` and `nfce.inutilization.rejected`.\n\nPermission: `nfe.documents.manage`.",
         "operationId": "invoices_createInutilization",
         "parameters": [
           {
@@ -11199,7 +11199,7 @@
     },
     "/invoices/inutilizations/{id}/xml": {
       "get": {
-        "description": "The `procInutNFe` of a homologated inutilization: the signed request followed by the SEFAZ answer with its `nProt`, the file that proves the numbers were voided. `id` comes from `POST /invoices/inutilizations` or the list. Before the SEFAZ homologates it (or when it refused), `409 DOCUMENTS_NOT_READY`; an inutilization of the other model (`type`) or environment, `404`.\n\nPermission: `nfe.documents.view`.",
+        "description": "The `procInutNFe` of a homologated inutilization: the signed request followed by the SEFAZ answer with its `nProt`, the file that proves the numbers were voided. `id` comes from `POST /invoices/inutilizations` or the list. Before the SEFAZ homologates it (or when it refused), `409 ERROR_DOCUMENTS_NOT_READY`; an inutilization of the other model (`type`) or environment, `404`.\n\nPermission: `nfe.documents.view`.",
         "operationId": "invoices_downloadInutilizationXml",
         "parameters": [
           {
@@ -11668,7 +11668,7 @@
     },
     "/invoices/validate": {
       "post": {
-        "description": "Dry-run of `POST /invoices` with `type: \"nfe\"` (same body): runs the company checks, every validator and the official XSD, and answers `200` with `accessKeyPreview` (the key the next NF-e would get; it changes at each call) or `422` with all the problems at once. Nothing is saved, no credit is used and the SEFAZ is not called. Add `?includeXml=true` to get the preview XML (without a real signature).\n\nA `422` has `type` `validation` (fix the fields in `details`, `NFE_VALIDATION_FAILED`) or `configuration` (complete the company or use a test key: `COMPANY_NFE_INCOMPLETE`, `NFE_PRODUCTION_DISABLED`, and `UF_NOT_ENABLED` for a NFC-e from a state with no NFC-e addresses yet). In `live`, while production is not turned on, the answer is `422 NFE_PRODUCTION_DISABLED`; use a test key.\n\n**With `type: \"nfce\"`:** the same dry-run for a NFC-e (model 65, sale to the final consumer, homologation only): the consumer is optional (the CPF or CNPJ is required from the limit of the state, R$ 10.000,00 by default, and for a delivery sale, `indPres` 4), payments may carry the `card` group, and the preview XML has the QR Code (`infNFeSupl`). Besides `NFE_VALIDATION_FAILED`, the issues can be `NFCE_CONSUMER_ID_REQUIRED`, `NFCE_DELIVERY_ADDRESS_REQUIRED`, `NFCE_IND_PRES_INVALID`, `NFCE_CARD_DATA_REQUIRED`, `NFCE_CARD_BRAND_INVALID`, `NFCE_CARD_NOT_ALLOWED`, `NFCE_NO_PAYMENT_AMOUNT` and `NFCE_SCOPE_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.issue`.",
+        "description": "Dry-run of `POST /invoices` with `type: \"nfe\"` (same body): runs the company checks, every validator and the official XSD, and answers `200` with `accessKeyPreview` (the key the next NF-e would get; it changes at each call) or `422` with all the problems at once. Nothing is saved, no credit is used and the SEFAZ is not called. Add `?includeXml=true` to get the preview XML (without a real signature).\n\nA `422` has `type` `validation` (fix the fields in `details`, `ERROR_NFE_VALIDATION_FAILED`) or `configuration` (complete the company or use a test key: `ERROR_COMPANY_NFE_INCOMPLETE`, `ERROR_NFE_PRODUCTION_DISABLED`, and `ERROR_UF_NOT_ENABLED` for a NFC-e from a state with no NFC-e addresses yet). In `live`, while production is not turned on, the answer is `422 ERROR_NFE_PRODUCTION_DISABLED`; use a test key.\n\n**With `type: \"nfce\"`:** the same dry-run for a NFC-e (model 65, sale to the final consumer, homologation only): the consumer is optional (the CPF or CNPJ is required from the limit of the state, R$ 10.000,00 by default, and for a delivery sale, `indPres` 4), payments may carry the `card` group, and the preview XML has the QR Code (`infNFeSupl`). Besides `ERROR_NFE_VALIDATION_FAILED`, the issues can be `ERROR_NFCE_CONSUMER_ID_REQUIRED`, `ERROR_NFCE_DELIVERY_ADDRESS_REQUIRED`, `ERROR_NFCE_IND_PRES_INVALID`, `ERROR_NFCE_CARD_DATA_REQUIRED`, `ERROR_NFCE_CARD_BRAND_INVALID`, `ERROR_NFCE_CARD_NOT_ALLOWED`, `ERROR_NFCE_NO_PAYMENT_AMOUNT` and `ERROR_NFCE_SCOPE_NOT_SUPPORTED`.\n\nPermission: `nfe.documents.issue`.",
         "operationId": "invoices_validate",
         "parameters": [
           {
@@ -13805,7 +13805,7 @@
       "ApiError": {
         "properties": {
           "code": {
-            "description": "Stable machine-readable code: branch on it, not on `message`. Codes start with `ERROR_` and the list can grow, so treat an unknown code as its HTTP status. A few feature codes have no prefix (`CNPJ_INVALID`, `CHECKOUT_INVALID`, `PACKAGE_TOO_LARGE`, ...); they are described on the operation.",
+            "description": "Stable machine-readable code: branch on it, not on `message`. Codes start with `ERROR_` and the list can grow, so treat an unknown code as its HTTP status. Feature codes carry the prefix too (`ERROR_CNPJ_INVALID`, `ERROR_CHECKOUT_INVALID`, `ERROR_PACKAGE_TOO_LARGE`, ...), and so does each `details[].code`; they are described on the operation.",
             "example": "ERROR_VALIDATION",
             "type": "string",
             "x-known-values": [
@@ -14541,7 +14541,7 @@
       "CancelNfe": {
         "properties": {
           "justification": {
-            "description": "Why the NF-e is cancelled: 15 to 255 characters (`JUSTIFICATION_LENGTH`). Printable Latin-1 only.",
+            "description": "Why the NF-e is cancelled: 15 to 255 characters (`ERROR_JUSTIFICATION_LENGTH`). Printable Latin-1 only.",
             "example": "Pedido cancelado pelo cliente antes da entrega",
             "maxLength": 255,
             "minLength": 15,
@@ -15043,7 +15043,7 @@
       "CorrectNfe": {
         "properties": {
           "correction": {
-            "description": "The correction to consider: 15 to 1000 characters (`CORRECTION_LENGTH`). It cannot change values, taxes, the parties or the dates.",
+            "description": "The correction to consider: 15 to 1000 characters (`ERROR_CORRECTION_LENGTH`). It cannot change values, taxes, the parties or the dates.",
             "example": "Corrigir o endereço de entrega para Rua das Flores, 20",
             "maxLength": 1000,
             "minLength": 15,
@@ -16771,7 +16771,8 @@
               "corrigir_campo",
               "tentar_depois",
               "falar_com_contador",
-              "cadastrar_na_prefeitura"
+              "cadastrar_na_prefeitura",
+              "falar_com_suporte"
             ],
             "type": "string"
           },
@@ -16792,15 +16793,36 @@
             "nullable": true,
             "type": "string"
           },
+          "onde_corrigir": {
+            "description": "Where to fix it, in plain Portuguese",
+            "nullable": true,
+            "type": "string"
+          },
           "reconhecido": {
             "description": "False for a code we do not know yet: the text then asks to show the original message to the accountant",
             "type": "boolean"
+          },
+          "tela": {
+            "description": "The panel screen where the field is fixed: the note form (copy the rejected note) or the company page",
+            "enum": [
+              "nota.cliente",
+              "nota.servico",
+              "nota.data",
+              "empresa",
+              "empresa.numeracao",
+              "empresa.certificado",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
           "codigo",
           "mensagem_leiga",
           "campo",
+          "tela",
+          "onde_corrigir",
           "acao",
           "reconhecido",
           "mensagem_original"
@@ -20161,7 +20183,7 @@
                 "type": "string"
               },
               "options": {
-                "description": "Only to schedule: `type` `SCHEDULE` (once) or `RECURRING` (needs `recurrence.frequency`). Same rules as the NFS-e. A NFC-e cannot be scheduled (`422 INVOICE_OPERATION_NOT_SUPPORTED`).",
+                "description": "Only to schedule: `type` `SCHEDULE` (once) or `RECURRING` (needs `recurrence.frequency`). Same rules as the NFS-e. A NFC-e cannot be scheduled (`422 ERROR_INVOICE_OPERATION_NOT_SUPPORTED`).",
                 "properties": {
                   "recurrence": {
                     "properties": {
@@ -20889,7 +20911,7 @@
           },
           "indPres": {
             "default": 1,
-            "description": "Presence of the buyer: 0 does not apply, 1 in person, 5 in person outside the store. 2, 3, 4 and 9 need the intermediary indicator (NT 2020.006), not supported yet: answered with `NFE_IND_PRES_NOT_SUPPORTED`.",
+            "description": "Presence of the buyer: 0 does not apply, 1 in person, 5 in person outside the store. 2, 3, 4 and 9 need the intermediary indicator (NT 2020.006), not supported yet: answered with `ERROR_NFE_IND_PRES_NOT_SUPPORTED`.",
             "enum": [
               0,
               1,
@@ -22515,6 +22537,13 @@
             ],
             "type": "object"
           },
+          "limite_base": {
+            "description": "The limit fields (percentual_usado, projecao_ano, faixa, excesso, excesso_efeito, aviso_ano_anterior) count only production (`live`) notes. In the test environment they come from the production company of the same tenant with the same CNPJ, or count 0 when there is none; faturado_ano, por_mes, faturado_por_origem and the tops stay in the environment of the request.",
+            "enum": [
+              "producao"
+            ],
+            "type": "string"
+          },
           "limite_regra": {
             "description": "The rule used, with the 20% tolerance, in Portuguese.",
             "type": "string"
@@ -22534,7 +22563,7 @@
             "type": "string"
           },
           "percentual_usado": {
-            "description": "Revenue of both origins / limite_vigente, in percent. The limit fields (percentual_usado, projecao_ano, faixa, excesso) always add both origins.",
+            "description": "Revenue of both origins / limite_vigente, in percent. The limit fields (percentual_usado, projecao_ano, faixa, excesso) always add both origins, and only production notes (see limite_base).",
             "nullable": true,
             "type": "number"
           },
@@ -22617,6 +22646,7 @@
           "faturado_ano",
           "por_mes",
           "faturado_por_origem",
+          "limite_base",
           "limite_vigente",
           "limite_regra",
           "percentual_usado",
@@ -23689,7 +23719,7 @@
             "type": "number"
           },
           "stateRegistration": {
-            "description": "State registration (IE) of the company, digits (dots and dashes are accepted). Validated for the state of the company; `ISENTO` is not valid for an issuer. Leave it out to use the IE the SEFAZ has for the CNPJ (when there is exactly one enabled; else 422 `STATE_REGISTRATION_REQUIRED`).",
+            "description": "State registration (IE) of the company, digits (dots and dashes are accepted). Validated for the state of the company; `ISENTO` is not valid for an issuer. Leave it out to use the IE the SEFAZ has for the CNPJ (when there is exactly one enabled; else 422 `ERROR_STATE_REGISTRATION_REQUIRED`).",
             "example": "110042490114",
             "maxLength": 18,
             "minLength": 8,

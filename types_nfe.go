@@ -22,6 +22,8 @@ type RevenueSummary struct {
 	// Origem is the origin asked: "todas", "arquivix" or "externa".
 	Origem      string  `json:"origem"`
 	FaturadoAno float64 `json:"faturado_ano"`
+	// LimiteBase is "producao": the limit fields count only production notes.
+	LimiteBase string `json:"limite_base"`
 	// FaturadoPorOrigem is the year total of each origin, whatever Origem is.
 	FaturadoPorOrigem RevenueByOrigin `json:"faturado_por_origem"`
 	PorMes            []float64       `json:"por_mes"`

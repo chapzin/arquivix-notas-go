@@ -547,12 +547,18 @@ type Pendency struct {
 }
 
 // ExplainedError is an error of a note in plain Portuguese. Acao is
-// "corrigir_campo", "tentar_depois", "falar_com_contador" or
-// "cadastrar_na_prefeitura".
+// "corrigir_campo", "tentar_depois", "falar_com_contador",
+// "cadastrar_na_prefeitura" or "falar_com_suporte".
 type ExplainedError struct {
-	Codigo           string  `json:"codigo"`
-	MensagemLeiga    string  `json:"mensagem_leiga"`
-	Campo            *string `json:"campo"`
+	Codigo        string  `json:"codigo"`
+	MensagemLeiga string  `json:"mensagem_leiga"`
+	Campo         *string `json:"campo"`
+	// Tela is the panel screen where the field is fixed: "nota.cliente",
+	// "nota.servico", "nota.data", "empresa", "empresa.numeracao" or
+	// "empresa.certificado"; nil when there is none.
+	Tela *string `json:"tela"`
+	// OndeCorrigir says where to fix it, in plain Portuguese.
+	OndeCorrigir     *string `json:"onde_corrigir"`
 	Acao             string  `json:"acao"`
 	Reconhecido      bool    `json:"reconhecido"`
 	MensagemOriginal *string `json:"mensagem_original"`

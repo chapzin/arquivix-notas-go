@@ -12,6 +12,8 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 
 ### Added
 
+- `ExplainedError` carries `Tela` (the panel screen where the field is fixed: `nota.cliente`, `nota.servico`, `nota.data`, `empresa`, `empresa.numeracao`, `empresa.certificado`, or nil) and `OndeCorrigir` (where to fix it, in plain Portuguese); `Acao` may be `falar_com_suporte`.
+- `RevenueSummary.LimiteBase` (`producao`): the limit fields count only production notes.
 - Payment reminder (`GET`/`PUT /companies/{id}/payment-reminder`): `Companies.GetPaymentReminder|SetPaymentReminder`, types `PaymentReminder` and `SetPaymentReminderParams`.
 - NFS-e imported read only from the national portal: `client.ExternalInvoices.List|Iterate|Get` (filters `CompanyID`, `Direction`, `Year`, `Limit`, `Cursor`), type `ExternalInvoice`.
 - Push notices of a signed-in person (an API key gets 403 `ERROR_USER_REQUIRED`): `client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update`.
