@@ -4,6 +4,26 @@ What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
 
+## 0.6.0 (2026-12-03)
+
+Contract `0.6.0` has **146 operations** (138 + 8). Every change is additive; nothing from 0.5.0 was removed or renamed.
+
+- **Payment reminder:** `companies_getPaymentReminder` / `companies_setPaymentReminder` (`GET`/`PUT /companies/{id}/payment-reminder`), schema `PaymentReminder` (`enabled`, `daysAfterIssue` 1–30, default 3, `maxReminders` = 2, `replyTo`, `enabledAt`, `updatedAt`). Off by default. When on, the customer of each NFS-e issued after `enabledAt` gets at most 2 e-mails with the QR Code, the Pix copia e cola and the link of the note, while the note is authorized, not marked paid, not cancelled nor substituted, and the company has a Pix key. At most 1 reminder a day to the same customer and 200 a day per account. The customer can stop the reminders of that company from the link in the e-mail. Errors `422 PAYMENT_REMINDER_DAYS_INVALID` and `422 PAYMENT_REMINDER_REPLY_TO_INVALID`.
+- The public link of an NFS-e also serves the QR Code as an image at `/d/{token}/pix.png` (outside the `/v1` contract).
+- **External invoices (read only):** `externalInvoices_list` (`GET /external-invoices`, filters `company_id`, `direction` `issued`|`received`, `year`, cursor) and `externalInvoices_get` (`GET /external-invoices/{id}`), schema `ExternalInvoice`: NFS-e the company issued outside Arquivix Notas or received as taker, imported from the national portal. `invoices_overview` takes `source` (`arquivix` default, `all`, `external`); `companies_revenueSummary` takes `origem` and counts the external notes the company issued (the limit fields always add both origins). `POST /invoices/{id}/cancel` and `/substitute` with the id of an external note answer `409 EXTERNAL_INVOICE_READ_ONLY`.
+- **Push notifications:** `devices_register` (`POST /devices`, body `token` + `platform` `android`|`ios`, answers `201` without the token) and `devices_delete` (`DELETE /devices/{id}`, `404 DEVICE_NOT_FOUND`); `notificationPreferences_get` / `notificationPreferences_update` (`GET`/`PUT /notification-preferences`, `push.invoiceAuthorized`, `invoiceRejected`, `invoiceViewed`, `invoicePaid`, `dasMeiReminder`). They belong to a signed-in person: an API key answers `403 USER_REQUIRED`. Sending stays off until the platform turns it on.
+
+## 0.5.0 (2026-12-03)
+
+Contract `0.5.0` has **138 operations**. Every change is additive; nothing from 0.4.0 was removed or renamed. The `Since` column of [README.md](./README.md) marks the routes below as `0.5.0`.
+
+- **Pix to receive:** `companies_getPixKey`, `companies_setPixKey` and `companies_deletePixKey` (`/companies/{id}/pix-key`); `invoices_getPix` (`GET /invoices/{id}/pix`) answers the static Pix code of an authorized NFS-e; `invoices_markPaid` / `invoices_unmarkPaid` (`POST`/`DELETE /invoices/{id}/paid`, `409 INVOICE_NOT_PAYABLE` when the note is not authorized). The invoice gains `viewedAt` and `paidAt`; webhook `nfse.invoice.viewed` (opt-in). The payment is marked by hand: there is no automatic reconciliation.
+- **Revenue summary:** `companies_revenueSummary` (`GET /companies/{id}/revenue-summary`): authorized NFS-e of the year against the regime limit. MEI fields `excesso` (`ate_20`, `acima_20`), `excesso_efeito` and `aviso_ano_anterior` are null outside the MEI.
+- **E-mail preferences:** `emailPreferences_get` / `emailPreferences_update` (`/email-preferences`, `{ dasMeiReminder }`).
+- **Service code suggestion:** `serviceCodes_suggest` (`GET /service-codes/suggest`).
+- **Calculation:** `invoices_calculate` of an NFS-e answers `pendencias[]` (`campo`, `mensagem`, `sugestao`), plain warnings that never block.
+- `GET /invoices/numbering` is now marked `0.4.0` in the route table (it came with 0.4.0).
+
 ## 0.4.0 (2026-11-28)
 
 Contract `0.4.0` has **127 operations** (0.3.0 had 110 in the published file of Arquivix Notas; 17 `operationId`s are new, and the `Since` column of [README.md](./README.md) marks the 27 routes that came after 0.3.0 as `0.4.0`). Nothing from 0.3.0 was removed or renamed, and nothing about NFS-e changed: every change is additive. Treat `code` and enum values as open strings.
@@ -35,6 +55,7 @@ The 0.3.0 file left some NF-e and NFC-e routes without a declared body or parame
 - **`invoices_getByExternalId`:** the `409 ERROR_EXTERNAL_ID_AMBIGUOUS` answer carries `details` as an array, like every other error, with one entry per note (`id`, `type`, `status`, `createdAt`). (It was never released, so no client depends on another shape.)
 
 ### Other changes in this version
+
 
 - New `GET /invoices/numbering?type=nfe|nfce` (`invoices_numbering`): the last number taken per company and series (`companyId`, `series`, `lastNumber`). An inutilization raises it to the end of its range, so the panel warns before inutilizing a range that starts after `lastNumber` + 1. Additive.
 - **MCP, breaking for clients that call these tools directly:** `import_emit`, `nfse_issue_batch`, `nfse_cancel` (also with `type` `nfe` and `nfce`), `nfse_substitute`, `nfe_inutilize`, `customer_delete` and `credits_purchase` now take an optional `confirm` boolean. Without `confirm: true` they change nothing and answer `{ status: "preview", done: false, message, preview }`; call again with `confirm: true` to act. A single `nfse_issue` is unchanged. Every tool in `tools/list` now carries MCP `annotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`). The REST routes are not affected.
@@ -99,7 +120,7 @@ New events, with `data.documentType: "nfe"` and `data.documentId` instead of `in
 
 Update these first. Each one changes something an SDK built for 0.2.0 sends or reads.
 
-1. **Plan slugs were renamed.** `developer`, `growth`, `scale` and `volume` no longer exist. The slugs are now `free`, `solo`, `equipe`, `empresa` and `escala`. Where it shows: `plan.slug` in `GET /billing/plan` and `slug` of each item in `GET /credits/plans`. Do not hard-code the list: treat the slug as an open string and read the allowances from the plan (`monthlyCreditAllowance`: `solo` 100, `equipe` 250, `empresa` 600, `escala` 1200; extra notes cost R$ 0,99).
+1. **Plan slugs were renamed.** `developer`, `growth`, `scale` and `volume` no longer exist. The slugs are now `free`, `solo`, `equipe`, `empresa` and `escala` (plus `self-hosted` on a self-hosted instance). Where it shows: `plan.slug` in `GET /billing/plan` and `slug` of each item in `GET /credits/plans`. Do not hard-code the list: treat the slug as an open string and read the allowances from the plan (`monthlyCreditAllowance`: `solo` 100, `equipe` 250, `empresa` 600, `escala` 1200; extra notes cost R$ 0,99).
 2. **`POST /invoices` with `options.type` `SCHEDULE` no longer answers with an invoice.** `SCHEDULE` and the new `RECURRING` create a *schedule* and answer `202` with it (see `Schedule`, `snake_case` fields). The note only exists when the schedule runs (09:00 America/Sao_Paulo, Monday to Friday; a weekend date runs on Monday). `competenceDate` is now the date of the first run and must be from tomorrow on. Handle both bodies in `invoices_create`: `data` is an `Invoice` for `IMMEDIATE` and a `Schedule` otherwise. Follow the runs with `schedules_listRuns`.
 3. **`GET /credits` changed its fields.** `overageUnits` and `overageAmountCents` are gone (there is no overage billing). `balance` is now the plan notes left plus the loose notes bought separately (plan notes of a lapsed plan count 0). New: `planRemaining`, `avulsoBalance`. `hardLimit` stays.
 4. **`GET /billing/plan` changed its fields.** `usage.overage_units` and `usage.overage_amount_cents` are gone; `usage.avulso_balance` is new. `subscription` gained `stripe_portal_available` (boolean), `stripe_subscription` (boolean: `true` while the account has a live Stripe subscription) and `pix_subscription` (an object with the active or pending Pix subscription, or `null`). `plan.monthly_price_cents` follows the new price table. The 404 of a workspace without a plan now has `code: "NO_PLAN_ASSIGNED"`.

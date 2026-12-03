@@ -459,13 +459,15 @@ type OverviewDay struct {
 
 // InvoiceOverview is the answer of Invoices.Overview.
 type InvoiceOverview struct {
-	Counts         OverviewCounts        `json:"counts"`
-	DailyActivity  []OverviewDay         `json:"dailyActivity"`
-	From           string                `json:"from"`
-	Period         InvoiceOverviewPeriod `json:"period"`
-	RecentInvoices []Invoice             `json:"recentInvoices"`
-	Timezone       string                `json:"timezone"`
-	To             string                `json:"to"`
+	Counts        OverviewCounts        `json:"counts"`
+	DailyActivity []OverviewDay         `json:"dailyActivity"`
+	From          string                `json:"from"`
+	Period        InvoiceOverviewPeriod `json:"period"`
+	// Source is the source asked: "arquivix", "all" or "external".
+	Source         InvoiceOverviewSource   `json:"source"`
+	RecentInvoices []OverviewRecentInvoice `json:"recentInvoices"`
+	Timezone       string                  `json:"timezone"`
+	To             string                  `json:"to"`
 }
 
 // InvoiceEmailResult acknowledges an e-mail send request.

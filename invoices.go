@@ -198,10 +198,15 @@ func (i *Invoices) Review(ctx context.Context, params InvoiceReviewParams) (Invo
 
 // Overview returns the invoice counters, the daily activity and the recent
 // invoices of the window (OverviewPeriod7d by default, or OverviewPeriod30d).
+// An optional source (OverviewSourceAll, OverviewSourceExternal) also brings
+// the NFS-e imported from the national portal.
 // GET /invoices/overview — unwrap "data".
-func (i *Invoices) Overview(ctx context.Context, period InvoiceOverviewPeriod) (InvoiceOverview, *ArquivixError) {
+func (i *Invoices) Overview(ctx context.Context, period InvoiceOverviewPeriod, source ...InvoiceOverviewSource) (InvoiceOverview, *ArquivixError) {
 	query := url.Values{}
 	queryAdd(query, "period", string(period))
+	if len(source) > 0 {
+		queryAdd(query, "source", string(source[0]))
+	}
 	return requestJSON[InvoiceOverview](ctx, i.t, requestSpec{
 		method: http.MethodGet,
 		path:   "/invoices/overview",

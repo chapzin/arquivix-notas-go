@@ -12,7 +12,7 @@
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
     "title": "Arquivix Notas API",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "servers": [
     {
@@ -29,6 +29,10 @@
     {
       "description": "Issue, list, cancel and substitute NFS-e, and download their PDF, XML and monthly package.",
       "name": "Invoices"
+    },
+    {
+      "description": "NFS-e Arquivix Notas did not issue, imported read only from the national portal: those the company issued elsewhere and those it received as taker. They never use credits and cannot be cancelled or replaced here.",
+      "name": "External invoices"
     },
     {
       "description": "The companies (CNPJs) that issue invoices: registration, fiscal profile, service tax profiles, DPS numbering and the accountant package.",
@@ -77,6 +81,10 @@
     {
       "description": "The automatic e-mails the account gets, such as the monthly DAS-MEI reminder.",
       "name": "E-mail preferences"
+    },
+    {
+      "description": "Push notices on the phone of a signed-in person: the devices and which notices they get. Needs the person's session or OAuth token; an API key answers `403 USER_REQUIRED`.",
+      "name": "Push notifications"
     },
     {
       "description": "Service status.",
@@ -2723,6 +2731,178 @@
         ]
       }
     },
+    "/companies/{id}/payment-reminder": {
+      "get": {
+        "description": "Whether the customers of the company get an e-mail reminding them to pay an NFS-e, and after how many days. Off by default (`enabled: false`, `daysAfterIssue: 3`).\n\nPermission: `nfse.companies.view`.",
+        "operationId": "companies_getPaymentReminder",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReminder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Whether the customers of a company get a payment reminder",
+        "tags": [
+          "Companies"
+        ],
+        "x-required-permissions": [
+          "nfse.companies.view"
+        ]
+      },
+      "put": {
+        "description": "Turns the payment reminder on or off and sets `daysAfterIssue` (1 to 30) and `replyTo` (null uses the e-mail of the owner of the account); fields left out keep their value. Each NFS-e issued after it was turned on gets at most 2 e-mails, to the customer e-mail of the note, with the QR Code, the Pix copia e cola and the link of the note: the first `daysAfterIssue` days after the issue, the second the same number of days after the first. Sent on weekdays, only while the note is authorized, not marked paid, not cancelled nor substituted, and the company has a Pix key. The sender name is the company; the customer can stop the reminders of that company from the link in the e-mail. At most 1 reminder a day to the same customer and 200 a day per account. Days out of range are `422 PAYMENT_REMINDER_DAYS_INVALID`; an invalid `replyTo` is `422 PAYMENT_REMINDER_REPLY_TO_INVALID`.\n\nPermission: `nfse.companies.manage`.",
+        "operationId": "companies_setPaymentReminder",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPaymentReminder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReminder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Turn the payment reminder to the customers on or off",
+        "tags": [
+          "Companies"
+        ],
+        "x-required-permissions": [
+          "nfse.companies.manage"
+        ]
+      }
+    },
     "/companies/{id}/pix-key": {
       "delete": {
         "description": "Removes the Pix key: the notes stop showing a Pix code. Codes already sent keep working at the bank.\n\nPermission: `nfse.companies.manage`.",
@@ -2985,7 +3165,7 @@
     },
     "/companies/{id}/revenue-summary": {
       "get": {
-        "description": "How much the company billed in NFS-e in a calendar year (authorized notes by competence date; cancelled ones stay out and a replaced note counts once), month by month, against the revenue limit of its tax regime: `limite_vigente`, `percentual_usado`, `projecao_ano` and `faixa` (`atencao` from 80%, `passou` above the limit). For a MEI in its opening year the limit is proportional to the months since the opening month, read from the public CNPJ registry. Also the 5 customers and 5 services with the highest totals. Values in reais.\n\nPermission: `nfse.companies.view`.",
+        "description": "How much the company billed in NFS-e in a calendar year (authorized notes by competence date; cancelled ones stay out and a replaced note counts once), month by month, against the revenue limit of its tax regime: `limite_vigente`, `percentual_usado`, `projecao_ano` and `faixa` (`atencao` from 80%, `passou` above the limit). NFS-e the company issued outside Arquivix Notas and that were imported from the national portal count too (`origem=externa`); `origem` filters `faturado_ano`, `por_mes` and the tops, while the limit fields always add both origins. For a MEI in its opening year the limit is proportional to the months since the opening month, read from the public CNPJ registry. Also the 5 customers and 5 services with the highest totals. Values in reais.\n\nPermission: `nfse.companies.view`.",
         "operationId": "companies_revenueSummary",
         "parameters": [
           {
@@ -3006,6 +3186,21 @@
             "schema": {
               "example": 2026,
               "type": "number"
+            }
+          },
+          {
+            "description": "`arquivix`: NFS-e issued here. `externa`: NFS-e the company issued elsewhere, imported from the national portal. Filters faturado_ano, por_mes and the tops; the limit fields always count every origin.",
+            "in": "query",
+            "name": "origem",
+            "required": false,
+            "schema": {
+              "default": "todas",
+              "enum": [
+                "todas",
+                "arquivix",
+                "externa"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -5425,6 +5620,162 @@
         ]
       }
     },
+    "/devices": {
+      "post": {
+        "description": "Registers the FCM token of a phone (`android` or `ios`) for the signed-in person. The same token in the same account reuses the device and moves it to this person. Up to 10 devices per person: one more drops the least recently registered. The token is never answered back. Notices go out only while push is turned on for the platform.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "devices_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDevice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Device"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Register the push token of a device",
+        "tags": [
+          "Push notifications"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
+        ]
+      }
+    },
+    "/devices/{id}": {
+      "delete": {
+        "description": "Removes one of the person's devices: it stops getting notices. A device of another person answers `404 DEVICE_NOT_FOUND`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "devices_delete",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the resource.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Deleted"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Remove a device: it stops getting push notices",
+        "tags": [
+          "Push notifications"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
+        ]
+      }
+    },
     "/email-preferences": {
       "get": {
         "description": "The automatic e-mails the account gets. `dasMeiReminder` is the monthly DAS-MEI reminder; the link in that e-mail turns it off.\n\nPermission: `settings.manage`.\n\nPermission: `settings.manage`.",
@@ -5561,6 +5912,213 @@
         ],
         "x-required-permissions": [
           "settings.manage"
+        ]
+      }
+    },
+    "/external-invoices": {
+      "get": {
+        "description": "NFS-e imported read only from the national portal (ADN, distribution by NSU with the company certificate), newest first: `direction=issued` for those the company issued outside Arquivix Notas, `direction=received` for those it received as taker (`notice` says so). Cancelled ones stay listed with `status: \"cancelled\"`. They cannot be cancelled or replaced here: `POST /invoices/{id}/cancel` and `POST /invoices/{id}/substitute` with the id of an external note answer 409 `EXTERNAL_INVOICE_READ_ONLY`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "externalInvoices_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the notes of this company.",
+            "in": "query",
+            "name": "company_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "`issued`: the company is the provider (issued outside Arquivix Notas). `received`: the company is the taker.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "enum": [
+                "issued",
+                "received"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Competence year.",
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/ExternalInvoice"
+                      },
+                      "type": "array"
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CursorPagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List NFS-e issued outside Arquivix Notas or received by the company",
+        "tags": [
+          "External invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
+        ]
+      }
+    },
+    "/external-invoices/{id}": {
+      "get": {
+        "description": "Permission: `nfse.invoices.view`.",
+        "operationId": "externalInvoices_get",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the resource.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalInvoice"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "One external NFS-e",
+        "tags": [
+          "External invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
         ]
       }
     },
@@ -8702,7 +9260,7 @@
     },
     "/invoices/{id}/cancel": {
       "post": {
-        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
+        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`. The id of an NFS-e imported from the national portal (`GET /external-invoices`) answers 409 `EXTERNAL_INVOICE_READ_ONLY`: it is cancelled where it was issued.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Arquivix Notas checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
         "operationId": "invoices_cancel",
         "parameters": [
           {
@@ -9778,7 +10336,7 @@
     },
     "/invoices/{id}/substitute": {
       "post": {
-        "description": "Issues a new NFS-e that replaces an authorized one. Only the service description, the purchase order and the notes can change: for MEI and Simples Nacional the Sefin refuses a substitute that changes the customer, the competence date or the amount (rule E0061). The original is cancelled only after the substitute is authorized; a refusal leaves it authorized. The substitute uses a credit like any issued invoice.\n\nPermission: `nfse.invoices.issue`.",
+        "description": "Issues a new NFS-e that replaces an authorized one. Only the service description, the purchase order and the notes can change: for MEI and Simples Nacional the Sefin refuses a substitute that changes the customer, the competence date or the amount (rule E0061). The original is cancelled only after the substitute is authorized; a refusal leaves it authorized. The substitute uses a credit like any issued invoice. The id of an NFS-e imported from the national portal (GET /external-invoices) returns 409 EXTERNAL_INVOICE_READ_ONLY: it is replaced where it was issued.\n\nPermission: `nfse.invoices.issue`.",
         "operationId": "invoices_substitute",
         "parameters": [
           {
@@ -10936,7 +11494,7 @@
     },
     "/invoices/overview": {
       "get": {
-        "description": "Exactly 7 or 30 calendar days including today in America/Sao_Paulo. Notes of every type (NFS-e, NF-e and NFC-e) are counted together. Counts and up to 5 recent notes use creation time and current status (`denied` counts as rejected). Daily activity counts currently authorized notes by authorization time, including invoices created earlier. Credits are available separately from billing.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Exactly 7 or 30 calendar days including today in America/Sao_Paulo. Notes of every type (NFS-e, NF-e and NFC-e) are counted together. Counts and up to 5 recent notes use creation time and current status (`denied` counts as rejected). Daily activity counts currently authorized notes by authorization time, including invoices created earlier. NFS-e the company issued elsewhere, imported read only from the national portal, join with `source=all` (or alone with `source=external`), dated by their processing time at the portal and shown as a read only short line; the default `source=arquivix` keeps only the notes issued here. Received NFS-e never count. Credits are available separately from billing.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "invoices_overview",
         "parameters": [
           {
@@ -10948,6 +11506,21 @@
               "enum": [
                 "7d",
                 "30d"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "`arquivix` (default): only the notes issued here. `all`: also the NFS-e the company issued elsewhere, imported from the national portal, as read only short lines with `source: \"external\"`. `external`: only those.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": "arquivix",
+              "enum": [
+                "all",
+                "arquivix",
+                "external"
               ],
               "type": "string"
             }
@@ -11195,6 +11768,145 @@
         ],
         "x-required-permissions": [
           "nfe.documents.issue"
+        ]
+      }
+    },
+    "/notification-preferences": {
+      "get": {
+        "description": "The push notices the signed-in person gets. Everything is on by default. The automatic e-mails of the account are in `/email-preferences`.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "notificationPreferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the push notices the signed-in person gets",
+        "tags": [
+          "Push notifications"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
+        ]
+      },
+      "put": {
+        "description": "Turns push notices on or off for the signed-in person only. Fields left out of `push` stay as they are. Answers the preferences as saved.\n\nNeeds the session or OAuth token of a person (an API key answers `403 USER_REQUIRED`). Permission: `nfse.invoices.view`.\n\nPermission: `nfse.invoices.view`.",
+        "operationId": "notificationPreferences_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Turn push notices on or off",
+        "tags": [
+          "Push notifications"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.view"
         ]
       }
     },
@@ -15929,6 +16641,37 @@
         ],
         "type": "object"
       },
+      "Device": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Last time the app registered this token.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "DpsNumberingCheck": {
         "properties": {
           "checkedAt": {
@@ -16061,6 +16804,142 @@
           "acao",
           "reconhecido",
           "mensagem_original"
+        ],
+        "type": "object"
+      },
+      "ExternalInvoice": {
+        "properties": {
+          "accessKey": {
+            "type": "string"
+          },
+          "amount": {
+            "description": "Service amount (`vServ`), in reais.",
+            "type": "number"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "companyId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "competenceDate": {
+            "example": "2026-11-24",
+            "format": "date",
+            "type": "string"
+          },
+          "direction": {
+            "description": "`issued`: the company is the provider. `received`: the company is the taker.",
+            "enum": [
+              "issued",
+              "received"
+            ],
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "test",
+              "live"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "importedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "issuedAt": {
+            "description": "Processed at the portal (`dhProc`).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nfseNumber": {
+            "type": "string"
+          },
+          "notice": {
+            "description": "For a received note (the company is the taker): it is kept here but does not count in the revenue nor in the MEI limit.",
+            "nullable": true,
+            "type": "string"
+          },
+          "providerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "providerTaxId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "readOnly": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "serviceCode": {
+            "description": "National taxation code (`cTribNac`).",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "external"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "authorized",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "takerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "takerTaxId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "nfse"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "source",
+          "readOnly",
+          "notice",
+          "companyId",
+          "environment",
+          "direction",
+          "status",
+          "accessKey",
+          "nfseNumber",
+          "issuedAt",
+          "competenceDate",
+          "amount",
+          "providerTaxId",
+          "providerName",
+          "takerTaxId",
+          "takerName",
+          "serviceCode",
+          "serviceDescription",
+          "cancelledAt",
+          "importedAt"
         ],
         "type": "object"
       },
@@ -18047,7 +18926,7 @@
             "type": "string"
           },
           "recentInvoices": {
-            "description": "The 5 newest notes of every type, told apart by `type`: an NFS-e is the whole invoice (`type: \"nfse\"`); an NF-e or NFC-e is a short line.",
+            "description": "The 5 newest notes of every type, told apart by `type`: an NFS-e is the whole invoice (`type: \"nfse\"`); an NF-e or NFC-e is a short line; an NFS-e issued outside Arquivix Notas is a short line with `source: \"external\"`.",
             "items": {
               "oneOf": [
                 {
@@ -18055,11 +18934,22 @@
                 },
                 {
                   "$ref": "#/components/schemas/OverviewNfeItem"
+                },
+                {
+                  "$ref": "#/components/schemas/OverviewExternalItem"
                 }
               ]
             },
             "maxItems": 5,
             "type": "array"
+          },
+          "source": {
+            "enum": [
+              "all",
+              "arquivix",
+              "external"
+            ],
+            "type": "string"
           },
           "timezone": {
             "example": "America/Sao_Paulo",
@@ -18072,6 +18962,7 @@
         },
         "required": [
           "period",
+          "source",
           "from",
           "to",
           "timezone",
@@ -20400,6 +21291,46 @@
           }
         ]
       },
+      "NotificationPreferences": {
+        "properties": {
+          "push": {
+            "properties": {
+              "dasMeiReminder": {
+                "description": "The monthly DAS-MEI reminder, on the day it goes out.",
+                "type": "boolean"
+              },
+              "invoiceAuthorized": {
+                "description": "An NFS-e, NF-e or NFC-e was authorized.",
+                "type": "boolean"
+              },
+              "invoicePaid": {
+                "description": "An NFS-e was marked as paid.",
+                "type": "boolean"
+              },
+              "invoiceRejected": {
+                "description": "An NFS-e, NF-e or NFC-e was rejected.",
+                "type": "boolean"
+              },
+              "invoiceViewed": {
+                "description": "The customer opened the public link of an NFS-e.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "invoiceAuthorized",
+              "invoiceRejected",
+              "invoiceViewed",
+              "invoicePaid",
+              "dasMeiReminder"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "push"
+        ],
+        "type": "object"
+      },
       "Obligation": {
         "properties": {
           "missingFields": {
@@ -20471,6 +21402,93 @@
         "required": [
           "date",
           "count"
+        ],
+        "type": "object"
+      },
+      "OverviewExternalItem": {
+        "properties": {
+          "accessKey": {
+            "type": "string"
+          },
+          "amount": {
+            "description": "Service amount (`vServ`), a decimal text.",
+            "example": "150.00",
+            "type": "string"
+          },
+          "authorizedAt": {
+            "description": "Processed at the national portal (`dhProc`).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "companyId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Same as `authorizedAt`.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "test",
+              "live"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "nullable": true,
+            "type": "number"
+          },
+          "readOnly": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "recipientName": {
+            "description": "Name of the taker.",
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "external"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "authorized",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "nfse"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "source",
+          "readOnly",
+          "companyId",
+          "environment",
+          "status",
+          "number",
+          "accessKey",
+          "amount",
+          "recipientName",
+          "authorizedAt",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -20583,6 +21601,53 @@
           "limit",
           "companyName",
           "companyTaxId"
+        ],
+        "type": "object"
+      },
+      "PaymentReminder": {
+        "properties": {
+          "daysAfterIssue": {
+            "description": "Days after the issue of the NFS-e to send the first reminder; the second one goes the same number of days after the first.",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "enabled": {
+            "description": "The customers of the company get a payment reminder. Off by default.",
+            "type": "boolean"
+          },
+          "enabledAt": {
+            "description": "When it was turned on. Only notes issued from then on get reminders; null while it is off.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "maxReminders": {
+            "description": "Most reminders one NFS-e gets.",
+            "enum": [
+              2
+            ],
+            "type": "integer"
+          },
+          "replyTo": {
+            "description": "Where the reply of the customer goes; null uses the e-mail of the owner of the account.",
+            "format": "email",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "daysAfterIssue",
+          "maxReminders",
+          "replyTo",
+          "enabledAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -21191,6 +22256,31 @@
         ],
         "type": "object"
       },
+      "PushPreferences": {
+        "properties": {
+          "dasMeiReminder": {
+            "description": "On the DAS-MEI due day (the 20th or the next business day), apart from the e-mail reminder.",
+            "type": "boolean"
+          },
+          "invoiceAuthorized": {
+            "description": "An NFS-e, NF-e or NFC-e was authorized.",
+            "type": "boolean"
+          },
+          "invoicePaid": {
+            "description": "An NFS-e was marked as paid.",
+            "type": "boolean"
+          },
+          "invoiceRejected": {
+            "description": "An NFS-e, NF-e or NFC-e was rejected.",
+            "type": "boolean"
+          },
+          "invoiceViewed": {
+            "description": "The customer opened the public link of an NFS-e.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "PutRules": {
         "properties": {
           "rules": {
@@ -21297,6 +22387,29 @@
         ],
         "type": "object"
       },
+      "RegisterDevice": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "type": "string"
+          },
+          "token": {
+            "description": "The FCM registration token the app got from Firebase (Android and iOS). Never shown back.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ],
+        "type": "object"
+      },
       "RegistryWarning": {
         "properties": {
           "code": {
@@ -21383,8 +22496,24 @@
             "type": "string"
           },
           "faturado_ano": {
-            "description": "Authorized NFS-e of the year by competence date, in reais. Cancelled notes stay out; a replaced note counts once (its substitute).",
+            "description": "Authorized NFS-e of the year by competence date, of the origin asked, in reais. Cancelled notes stay out; a replaced note counts once (its substitute).",
             "type": "number"
+          },
+          "faturado_por_origem": {
+            "description": "Year total of each origin, whatever `origem` is.",
+            "properties": {
+              "arquivix": {
+                "type": "number"
+              },
+              "externa": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "arquivix",
+              "externa"
+            ],
+            "type": "object"
           },
           "limite_regra": {
             "description": "The rule used, with the 20% tolerance, in Portuguese.",
@@ -21395,13 +22524,22 @@
             "nullable": true,
             "type": "number"
           },
+          "origem": {
+            "description": "Origin asked: `arquivix`, NFS-e issued here; `externa`, NFS-e the company issued elsewhere, imported from the national portal; `todas`, both.",
+            "enum": [
+              "todas",
+              "arquivix",
+              "externa"
+            ],
+            "type": "string"
+          },
           "percentual_usado": {
-            "description": "faturado_ano / limite_vigente, in percent.",
+            "description": "Revenue of both origins / limite_vigente, in percent. The limit fields (percentual_usado, projecao_ano, faixa, excesso) always add both origins.",
             "nullable": true,
             "type": "number"
           },
           "por_mes": {
-            "description": "12 totals in reais, January first.",
+            "description": "12 totals in reais of the origin asked, January first.",
             "items": {
               "type": "number"
             },
@@ -21475,8 +22613,10 @@
           "company_id",
           "year",
           "regime",
+          "origem",
           "faturado_ano",
           "por_mes",
+          "faturado_por_origem",
           "limite_vigente",
           "limite_regra",
           "percentual_usado",
@@ -22251,6 +23391,28 @@
         ],
         "type": "object"
       },
+      "SetPaymentReminder": {
+        "properties": {
+          "daysAfterIssue": {
+            "default": 3,
+            "description": "Days after the issue of the note for the first reminder; the second one comes the same number of days after the first.",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "number"
+          },
+          "enabled": {
+            "description": "Turns the reminder on or off. Turning it on reaches the notes issued from that moment on.",
+            "type": "boolean"
+          },
+          "replyTo": {
+            "description": "Where the customer's reply goes. null uses the e-mail of the account owner.",
+            "maxLength": 254,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SetPixKey": {
         "properties": {
           "declaredByOwner": {
@@ -22618,6 +23780,22 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "UpdateNotificationPreferences": {
+        "properties": {
+          "push": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PushPreferences"
+              }
+            ],
+            "description": "Push notices to change; the ones left out stay as they are."
+          }
+        },
+        "required": [
+          "push"
+        ],
         "type": "object"
       },
       "UpdateSchedule": {

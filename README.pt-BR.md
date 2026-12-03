@@ -71,3 +71,30 @@ _, err = client.Invoices.MarkPaid(ctx, notaID) // PaidAt; UnmarkPaid undoes it
 ```go
 _, err = client.EmailPreferences.Update(ctx, arquivixnfse.EmailPreferences{DasMeiReminder: false})
 ```
+
+## Lembrete de cobrança
+
+Desligado por padrão. Ligado, o cliente de cada NFS-e emitida depois recebe no máximo 2 e-mails com o Pix da nota, com `DaysAfterIssue` dias de intervalo (1 a 30), enquanto a nota está autorizada e não foi marcada como paga. `ReplyTo` nulo manda as respostas para o dono da conta.
+
+```go
+ligado, dias := true, 5
+lembrete, err := client.Companies.SetPaymentReminder(ctx, empresaID, arquivixnfse.SetPaymentReminderParams{Enabled: &ligado, DaysAfterIssue: &dias})
+lembrete, err = client.Companies.GetPaymentReminder(ctx, empresaID) // Enabled, DaysAfterIssue, MaxReminders, ReplyTo
+```
+
+## Notas emitidas fora do Arquivix Notas
+
+NFS-e importadas, só para leitura, do portal nacional: `direction` `issued` (emitidas pela empresa em outro lugar) ou `received` (a empresa é a tomadora). Não gastam crédito; cancelar ou substituir uma delas responde `EXTERNAL_INVOICE_READ_ONLY`.
+
+```go
+notas, pagina, err := client.ExternalInvoices.List(ctx, &arquivixnfse.ExternalInvoiceListParams{CompanyID: empresaID, Direction: "issued", Year: 2026})
+visao, err := client.Invoices.Overview(ctx, arquivixnfse.OverviewPeriod30d, arquivixnfse.OverviewSourceAll) // inclui as importadas
+resumo, err := client.Companies.RevenueSummary(ctx, empresaID, &arquivixnfse.RevenueSummaryParams{Origem: "todas"})
+// resumo.Origem, resumo.FaturadoPorOrigem.Arquivix, resumo.FaturadoPorOrigem.Externa
+```
+
+`visao.RecentInvoices` mistura NFS-e, NF-e/NFC-e e notas importadas: a NFS-e completa preenche o `Invoice` embutido; as outras preenchem `Short` (`Type`, `Source`, `ReadOnly`, `Amount` em texto decimal).
+
+## Celulares e avisos push
+
+`client.Devices.Register|Delete` e `client.NotificationPreferences.Get|Update` são de uma pessoa conectada (o app): com chave de API, a API responde 403 `USER_REQUIRED`.

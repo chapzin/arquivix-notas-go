@@ -16,15 +16,19 @@ const (
 // RevenueSummary is the revenue of a company in a year against the limit of
 // its regime (MEI or Simples Nacional). Amounts are in reais.
 type RevenueSummary struct {
-	CompanyID       string    `json:"company_id"`
-	Year            int       `json:"year"`
-	Regime          *string   `json:"regime"`
-	FaturadoAno     float64   `json:"faturado_ano"`
-	PorMes          []float64 `json:"por_mes"`
-	LimiteVigente   *float64  `json:"limite_vigente"`
-	LimiteRegra     string    `json:"limite_regra"`
-	PercentualUsado *float64  `json:"percentual_usado"`
-	ProjecaoAno     *float64  `json:"projecao_ano"`
+	CompanyID string  `json:"company_id"`
+	Year      int     `json:"year"`
+	Regime    *string `json:"regime"`
+	// Origem is the origin asked: "todas", "arquivix" or "externa".
+	Origem      string  `json:"origem"`
+	FaturadoAno float64 `json:"faturado_ano"`
+	// FaturadoPorOrigem is the year total of each origin, whatever Origem is.
+	FaturadoPorOrigem RevenueByOrigin `json:"faturado_por_origem"`
+	PorMes            []float64       `json:"por_mes"`
+	LimiteVigente     *float64        `json:"limite_vigente"`
+	LimiteRegra       string          `json:"limite_regra"`
+	PercentualUsado   *float64        `json:"percentual_usado"`
+	ProjecaoAno       *float64        `json:"projecao_ano"`
 	// Faixa is "ok", "atencao" (from 80% of the limit) or "passou"; nil
 	// without a limit.
 	Faixa *string `json:"faixa"`
@@ -54,10 +58,19 @@ type RevenueTopService struct {
 	Total     float64 `json:"total"`
 }
 
+// RevenueByOrigin splits the revenue of the year by origin.
+type RevenueByOrigin struct {
+	Arquivix float64 `json:"arquivix"`
+	Externa  float64 `json:"externa"`
+}
+
 // RevenueSummaryParams are the options of Companies.RevenueSummary. Year 0
-// uses the current year.
+// uses the current year. Origem ("todas" by default, "arquivix", "externa")
+// filters FaturadoAno, PorMes and the tops; the limit fields always add both
+// origins.
 type RevenueSummaryParams struct {
-	Year int
+	Year   int
+	Origem string
 }
 
 // DPSNumberingCheck is the answer of DPSSequence.Check: which numbers from

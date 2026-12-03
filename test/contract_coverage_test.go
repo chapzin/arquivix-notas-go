@@ -332,6 +332,30 @@ var callers = map[string]func(ctx context.Context, c *arquivixnfse.Client){
 	"companies_deletePixKey": func(ctx context.Context, c *arquivixnfse.Client) {
 		_ = c.Companies.DeletePixKey(ctx, sid)
 	},
+	"companies_getPaymentReminder": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.GetPaymentReminder(ctx, sid)
+	},
+	"companies_setPaymentReminder": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Companies.SetPaymentReminder(ctx, sid, arquivixnfse.SetPaymentReminderParams{})
+	},
+	"devices_register": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Devices.Register(ctx, arquivixnfse.RegisterDeviceParams{Token: "t", Platform: arquivixnfse.DeviceAndroid})
+	},
+	"devices_delete": func(ctx context.Context, c *arquivixnfse.Client) {
+		_ = c.Devices.Delete(ctx, sid)
+	},
+	"notificationPreferences_get": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.NotificationPreferences.Get(ctx)
+	},
+	"notificationPreferences_update": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.NotificationPreferences.Update(ctx, arquivixnfse.UpdateNotificationPreferencesParams{})
+	},
+	"externalInvoices_list": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _, _ = c.ExternalInvoices.List(ctx, nil)
+	},
+	"externalInvoices_get": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.ExternalInvoices.Get(ctx, sid)
+	},
 	"emailPreferences_get": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.EmailPreferences.Get(ctx)
 	},
@@ -515,8 +539,8 @@ func expectedPath(template string) string {
 
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
-	if len(ops) != 138 {
-		t.Fatalf("expected 138 operations in spec/openapi.json (contract 0.5.0), got %d: update the SDK and this count together", len(ops))
+	if len(ops) != 146 {
+		t.Fatalf("expected 146 operations in spec/openapi.json (contract 0.6.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}

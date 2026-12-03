@@ -202,6 +202,33 @@ _, err = client.Invoices.MarkPaid(ctx, invoiceID) // PaidAt; UnmarkPaid undoes i
 _, err = client.EmailPreferences.Update(ctx, arquivixnfse.EmailPreferences{DasMeiReminder: false})
 ```
 
+### Payment reminder
+
+Off by default. When on, the customer of each NFS-e issued afterwards gets at most 2 e-mails with the Pix of the note, `DaysAfterIssue` days apart (1 to 30), while the note is authorized and not marked paid. `ReplyTo` nil sends the replies to the account owner.
+
+```go
+on, days := true, 5
+reminder, err := client.Companies.SetPaymentReminder(ctx, companyID, arquivixnfse.SetPaymentReminderParams{Enabled: &on, DaysAfterIssue: &days})
+reminder, err = client.Companies.GetPaymentReminder(ctx, companyID) // Enabled, DaysAfterIssue, MaxReminders, ReplyTo
+```
+
+### Notes issued outside Arquivix Notas
+
+NFS-e imported read only from the national portal: `direction` `issued` (issued by the company elsewhere) or `received` (the company is the taker). They never use credits; cancelling or replacing one answers `EXTERNAL_INVOICE_READ_ONLY`.
+
+```go
+items, page, err := client.ExternalInvoices.List(ctx, &arquivixnfse.ExternalInvoiceListParams{CompanyID: companyID, Direction: "issued", Year: 2026})
+overview, err := client.Invoices.Overview(ctx, arquivixnfse.OverviewPeriod30d, arquivixnfse.OverviewSourceAll) // also the imported notes
+summary, err := client.Companies.RevenueSummary(ctx, companyID, &arquivixnfse.RevenueSummaryParams{Origem: "todas"})
+// summary.Origem, summary.FaturadoPorOrigem.Arquivix, summary.FaturadoPorOrigem.Externa
+```
+
+`overview.RecentInvoices` mixes NFS-e, NF-e/NFC-e and imported notes: a whole NFS-e fills the embedded `Invoice`, the others fill `Short` (`Type`, `Source`, `ReadOnly`, `Amount` as decimal text).
+
+### Phones and push notices
+
+`client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update` belong to a signed-in person (the app): called with an API key, the API answers 403 `USER_REQUIRED`.
+
 ### Look up a CNPJ, customers and favorite services
 
 ```go
@@ -312,7 +339,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Field | Operations |
 | --- | --- |
-| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate`, `RevenueSummary`, `GetNfeSettings`, `UpdateNfeSettings`, `GetPixKey`, `SetPixKey`, `DeletePixKey` |
+| `client.Companies` | `Create`, `Get`, `Update`, `Remove`, `List`, `Iterate`, `RevenueSummary`, `GetNfeSettings`, `UpdateNfeSettings`, `GetPixKey`, `SetPixKey`, `DeletePixKey`, `GetPaymentReminder`, `SetPaymentReminder` |
 | `client.DPSSequence` | `Get`, `Set`, `Check`, `Confirm` (continue the DPS numbering) |
 | `client.FiscalProfiles` | `List`, `Upsert`, `Approve` |
 | `client.ServiceTaxProfiles` | `List`, `Create`, `Update`, `Remove`, `Approve` |
@@ -337,6 +364,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Health` | `Live`, `Ready` |
 | `client.ServiceCodes` | `Suggest` |
 | `client.EmailPreferences` | `Get`, `Update` |
+| `client.ExternalInvoices` | `List`, `Iterate`, `Get` |
+| `client.Devices` | `Register`, `Delete` (signed-in person only) |
+| `client.NotificationPreferences` | `Get`, `Update` (signed-in person only) |
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. Every method takes a `context.Context` first.
 

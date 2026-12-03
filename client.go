@@ -7,7 +7,7 @@ import (
 )
 
 // Version is the SDK version.
-const Version = "0.5.0"
+const Version = "0.6.0"
 
 // Options configures NewClient.
 //
@@ -62,9 +62,14 @@ type Client struct {
 	Schedules              *Schedules
 	ServiceCodes           *ServiceCodes
 	EmailPreferences       *EmailPreferencesService
-	ServiceFavorites       *ServiceFavorites
-	ServiceTaxProfiles     *ServiceTaxProfiles
-	Webhooks               *Webhooks
+	ExternalInvoices       *ExternalInvoices
+	// Devices and NotificationPreferences belong to a signed-in person: an
+	// API key gets 403 USER_REQUIRED.
+	Devices                 *Devices
+	NotificationPreferences *NotificationPreferencesService
+	ServiceFavorites        *ServiceFavorites
+	ServiceTaxProfiles      *ServiceTaxProfiles
+	Webhooks                *Webhooks
 }
 
 // NewClient builds a Client from opts, falling back to the ARQUIVIX_API_KEY
@@ -105,30 +110,33 @@ func NewClient(opts Options) *Client {
 	)
 
 	return &Client{
-		AccountantPackage:      &AccountantPackage{t: transport},
-		Billing:                &Billing{t: transport},
-		Certificates:           &Certificates{t: transport},
-		CNPJ:                   &CNPJ{t: transport},
-		Companies:              &Companies{t: transport},
-		Credits:                &Credits{t: transport},
-		Cte:                    &Cte{t: transport},
-		Customers:              &Customers{t: transport},
-		DPSSequence:            &DPSSequence{t: transport},
-		FiscalPortal:           &FiscalPortal{t: transport},
-		FiscalProfiles:         &FiscalProfiles{t: transport},
-		Health:                 &Health{t: transport},
-		Imports:                &Imports{t: transport},
-		IntegrationConnections: &IntegrationConnections{t: transport},
-		IntegrationOperations:  &IntegrationOperations{t: transport},
-		Integrations:           &Integrations{t: transport},
-		InvoicePackage:         &InvoicePackage{t: transport},
-		Invoices:               &Invoices{t: transport},
-		Plans:                  &Plans{t: transport},
-		Schedules:              &Schedules{t: transport},
-		ServiceCodes:           &ServiceCodes{t: transport},
-		EmailPreferences:       &EmailPreferencesService{t: transport},
-		ServiceFavorites:       &ServiceFavorites{t: transport},
-		ServiceTaxProfiles:     &ServiceTaxProfiles{t: transport},
-		Webhooks:               newWebhooks(transport),
+		AccountantPackage:       &AccountantPackage{t: transport},
+		Billing:                 &Billing{t: transport},
+		Certificates:            &Certificates{t: transport},
+		CNPJ:                    &CNPJ{t: transport},
+		Companies:               &Companies{t: transport},
+		Credits:                 &Credits{t: transport},
+		Cte:                     &Cte{t: transport},
+		Customers:               &Customers{t: transport},
+		DPSSequence:             &DPSSequence{t: transport},
+		FiscalPortal:            &FiscalPortal{t: transport},
+		FiscalProfiles:          &FiscalProfiles{t: transport},
+		Health:                  &Health{t: transport},
+		Imports:                 &Imports{t: transport},
+		IntegrationConnections:  &IntegrationConnections{t: transport},
+		IntegrationOperations:   &IntegrationOperations{t: transport},
+		Integrations:            &Integrations{t: transport},
+		InvoicePackage:          &InvoicePackage{t: transport},
+		Invoices:                &Invoices{t: transport},
+		Plans:                   &Plans{t: transport},
+		Schedules:               &Schedules{t: transport},
+		ServiceCodes:            &ServiceCodes{t: transport},
+		EmailPreferences:        &EmailPreferencesService{t: transport},
+		ExternalInvoices:        &ExternalInvoices{t: transport},
+		Devices:                 &Devices{t: transport},
+		NotificationPreferences: &NotificationPreferencesService{t: transport},
+		ServiceFavorites:        &ServiceFavorites{t: transport},
+		ServiceTaxProfiles:      &ServiceTaxProfiles{t: transport},
+		Webhooks:                newWebhooks(transport),
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"strconv"
 )
 
 func invoicePath(id string) string {
@@ -148,8 +147,9 @@ func (i *Invoices) InutilizationXML(ctx context.Context, id string, typ NfeType)
 // GET /companies/:id/revenue-summary — unwrap "data".
 func (c *Companies) RevenueSummary(ctx context.Context, id string, params *RevenueSummaryParams) (RevenueSummary, *ArquivixError) {
 	query := url.Values{}
-	if params != nil && params.Year != 0 {
-		query.Set("year", strconv.Itoa(params.Year))
+	if params != nil {
+		queryAddInt(query, "year", params.Year)
+		queryAdd(query, "origem", params.Origem)
 	}
 	return requestJSON[RevenueSummary](ctx, c.t, requestSpec{
 		method: http.MethodGet,
