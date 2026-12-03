@@ -225,20 +225,20 @@ func TestCreditsPreviewPurchase(t *testing.T) {
 
 func TestBillingPlanNotFoundHasNoPlanAssignedCode(t *testing.T) {
 	var call capture
-	client := single(t, &call, http.StatusNotFound, `{"statusCode": 404, "code": "NO_PLAN_ASSIGNED", "message": "no plan", "requestId": "r1"}`)
+	client := single(t, &call, http.StatusNotFound, `{"statusCode": 404, "code": "ERROR_NO_PLAN_ASSIGNED", "message": "no plan", "requestId": "r1"}`)
 	_, err := client.Billing.Plan(context.Background())
 	err = requireError(t, err)
-	if err.Status != 404 || err.Code != "NO_PLAN_ASSIGNED" || err.RequestID != "r1" {
+	if err.Status != 404 || err.Code != "ERROR_NO_PLAN_ASSIGNED" || err.RequestID != "r1" {
 		t.Errorf("unexpected error: %+v", err)
 	}
 }
 
 func TestErrorDetailsAsAnObjectDoNotBreakParsing(t *testing.T) {
 	var call capture
-	client := single(t, &call, http.StatusUnprocessableEntity, `{"statusCode": 422, "code": "PACKAGE_TOO_LARGE", "message": "grande", "details": {"count": 501, "limit": 500}}`)
+	client := single(t, &call, http.StatusUnprocessableEntity, `{"statusCode": 422, "code": "ERROR_PACKAGE_TOO_LARGE", "message": "grande", "details": {"count": 501, "limit": 500}}`)
 	_, err := client.InvoicePackage.Summary(context.Background(), "co_1", "2026-10")
 	err = requireError(t, err)
-	if err.Code != "PACKAGE_TOO_LARGE" || err.Message != "grande" || err.Details != nil {
+	if err.Code != "ERROR_PACKAGE_TOO_LARGE" || err.Message != "grande" || err.Details != nil {
 		t.Errorf("unexpected error: %+v", err)
 	}
 }
@@ -439,9 +439,9 @@ func TestDPSSequenceAndFiscalPortal(t *testing.T) {
 		t.Errorf("unexpected set: %s %s %q %+v", call.method, call.path, call.body, seq)
 	}
 
-	client = single(t, &call, http.StatusBadRequest, `{"statusCode": 400, "code": "DPS_NUMBER_BELOW_CURRENT", "message": "menor"}`)
+	client = single(t, &call, http.StatusBadRequest, `{"statusCode": 400, "code": "ERROR_DPS_NUMBER_BELOW_CURRENT", "message": "menor"}`)
 	_, err = client.DPSSequence.Set(context.Background(), "co_1", arquivixnfse.DPSSequenceSetParams{LastNumber: &last})
-	if e := requireError(t, err); e.Code != "DPS_NUMBER_BELOW_CURRENT" {
+	if e := requireError(t, err); e.Code != "ERROR_DPS_NUMBER_BELOW_CURRENT" {
 		t.Errorf("unexpected error %+v", e)
 	}
 

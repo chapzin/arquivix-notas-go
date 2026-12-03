@@ -12,7 +12,7 @@ type CNPJ struct {
 }
 
 // Lookup returns the registration data of a CNPJ (digits or formatted). It
-// fails with CNPJ_INVALID or CNPJ_LOOKUP_UNAVAILABLE.
+// fails with ERROR_CNPJ_INVALID or ERROR_CNPJ_LOOKUP_UNAVAILABLE.
 // GET /cnpj/:cnpj — unwrap "data".
 func (c *CNPJ) Lookup(ctx context.Context, cnpj string) (CnpjProfile, *ArquivixError) {
 	return requestJSON[CnpjProfile](ctx, c.t, requestSpec{

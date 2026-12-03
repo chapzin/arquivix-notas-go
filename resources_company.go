@@ -57,7 +57,7 @@ func (a *AccountantPackage) ListSends(ctx context.Context, companyID string) ([]
 }
 
 // InvoicePackage builds the month package (ZIP with xml/, pdf/ and
-// resumo.csv) of a company, at most 500 notes (PACKAGE_TOO_LARGE above that).
+// resumo.csv) of a company, at most 500 notes (ERROR_PACKAGE_TOO_LARGE above that).
 type InvoicePackage struct {
 	t *Transport
 }
@@ -103,7 +103,7 @@ func (d *DPSSequence) Get(ctx context.Context, companyID string) (DPSSequenceInf
 }
 
 // Set continues the numbering from the last number issued elsewhere. A number
-// below the current one fails with DPS_NUMBER_BELOW_CURRENT.
+// below the current one fails with ERROR_DPS_NUMBER_BELOW_CURRENT.
 // PUT /companies/:id/dps-sequence — unwrap "data".
 func (d *DPSSequence) Set(ctx context.Context, companyID string, params DPSSequenceSetParams) (DPSSequenceInfo, *ArquivixError) {
 	return requestJSON[DPSSequenceInfo](ctx, d.t, requestSpec{

@@ -372,7 +372,7 @@ Changing plans and the billing portal exist only in the dashboard, so they are n
 
 ## Plans and credits
 
-Plan slugs are `free`, `solo`, `equipe`, `empresa` and `escala`. Treat the slug as an open string and read the allowances from the plan. `Credits.Balance` returns `Balance` (plan notes left plus loose notes), `PlanRemaining` and `AvulsoBalance`; there is no overage billing. `Billing.Plan` answers `NO_PLAN_ASSIGNED` (404) for a workspace without a plan.
+Plan slugs are `free`, `solo`, `equipe`, `empresa` and `escala`. Treat the slug as an open string and read the allowances from the plan. `Credits.Balance` returns `Balance` (plan notes left plus loose notes), `PlanRemaining` and `AvulsoBalance`; there is no overage billing. `Billing.Plan` answers `ERROR_NO_PLAN_ASSIGNED` (404) for a workspace without a plan.
 
 A `arquivix_test_` key only sees the test environment: it cannot reach live webhooks or integration connections, so use a `arquivix_live_` key to manage those. Webhook URLs that resolve to private networks are rejected.
 

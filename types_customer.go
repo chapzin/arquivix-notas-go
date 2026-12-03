@@ -138,7 +138,7 @@ type DPSSequenceInfo struct {
 
 // DPSSequenceSetParams are the fields accepted by DPSSequence.Set. LastNumber
 // is the last DPS number issued elsewhere (nil keeps the current one). A number
-// below the current one fails with DPS_NUMBER_BELOW_CURRENT.
+// below the current one fails with ERROR_DPS_NUMBER_BELOW_CURRENT.
 type DPSSequenceSetParams struct {
 	LastNumber *int `json:"lastNumber,omitempty"`
 }
