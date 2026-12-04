@@ -10,7 +10,7 @@ Go SDK for the **[Arquivix](https://notas.arquivix.com) Notas API**: register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.6.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 146 operations.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.7.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 147 operations.
 
 ## Install
 
@@ -197,6 +197,15 @@ pix, err := client.Invoices.Pix(ctx, invoiceID) // pix.CopiaECola, pix.Amount
 _, err = client.Invoices.MarkPaid(ctx, invoiceID) // PaidAt; UnmarkPaid undoes it
 ```
 
+When the amount the customer pays is in doubt, the note goes without a Pix and `unavailable` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (a null reminder follows the company setting; a null due date removes it), and the list filters what is still to receive (`payment`: `receivable`, `viewed`, `paid`; the overview counts `receivable`).
+
+```go
+due, on := "2026-12-20", true
+invoice, err := client.Invoices.SetPaymentTerms(ctx, invoiceID, arquivixnfse.PaymentTermsParams{DueDate: &due, Reminder: &on})
+// errors 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID; nil sends null
+page, _, err := client.Invoices.List(ctx, &arquivixnfse.InvoiceListParams{Payment: "receivable"}) // also viewed and paid
+```
+
 ### E-mail preferences
 
 ```go
@@ -356,7 +365,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.IntegrationOperations` | `ListPending`, `Get`, `Resolve`, `Ignore`, `CompleteCustomer`, `Retry` |
 | `client.FiscalPortal` | `Status` |
 | `client.Certificates` | `Upload`, `List`, `Remove`, `Procurador` |
-| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML`, `Pix`, `MarkPaid`, `UnmarkPaid` |
+| `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML`, `Pix`, `SetPaymentTerms`, `MarkPaid`, `UnmarkPaid` |
 | `client.Cte` | `Readiness`, `Create`, `List`, `Iterate`, `Get`, `Resubmit`, `Cancel`, `Correct`, `Discard`, `Sync`, `Events`, `EventXML`, `PDF`, `XML` |
 | `client.Webhooks` | `List`, `Create`, `Remove`, `Test` + `Deliveries.List/Iterate/Stats/Retry` |
 | `client.Credits` | `Balance`, `Plans`, `History`, `IterateHistory`, `PreviewPurchase` |

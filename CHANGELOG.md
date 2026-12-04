@@ -1,14 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0). Every change is additive.
 
 ### Added
 
+- Due date and reminder per NFS-e: `Invoices.SetPaymentTerms(ctx, id, PaymentTermsParams{DueDate, Reminder})` (`PUT /invoices/{id}/payment-terms`, body `{dueDate, reminder}`, both required and nullable: null removes the date or follows the company reminder). Errors `409 ERROR_INVOICE_NOT_PAYABLE` and `422 ERROR_PAYMENT_DUE_DATE_INVALID`.
+- `Invoice.PaymentDueDate` and `Invoice.PaymentReminder`.
+- `InvoiceListParams.Payment` (`receivable`, `viewed`, `paid`); `OverviewCounts.Receivable`.
+- `InvoicePix.Unavailable` (`*InvoicePixUnavailable` `{Code, Message}`): why a note goes without a Pix when the amount is in doubt.
+- `ServiceTaxProfile` and its create/update params carry the INSS withholding of the Simples Nacional Anexo IV (`InssWithholding`, `InssWithholdingService`, `InssWithholdingWaiver`).
 - `RevenueSummary.ProximoDas` (`*RevenueNextDAS`): the next DAS-MEI of a MEI (`Vencimento` YYYY-MM-DD, `Competencia` YYYY-MM, `AdiadoPor` `sábado` | `domingo` | `feriado nacional` | nil). Nil outside the MEI.
 
 ### Changed
 
-- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. `spec/API-CHANGELOG.md` is now `spec/CHANGELOG.md`, the name `spec/README.md` links to, and the README states the contract 0.6.0 with 146 operations.
+- The vendored contract follows the API again (`info.version` 0.7.0, 147 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. `spec/API-CHANGELOG.md` is now `spec/CHANGELOG.md`, the name `spec/README.md` links to, and the README states the contract 0.7.0 with 147 operations.
 
 ## Unreleased
 

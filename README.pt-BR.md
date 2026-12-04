@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -65,6 +65,15 @@ Cadastre a chave Pix da empresa uma vez: toda nota autorizada passa a levar um P
 key, err := client.Companies.SetPixKey(ctx, empresaID, arquivixnfse.SetPixKeyParams{Type: arquivixnfse.PixKeyCNPJ, Key: "12345678000195"})
 pix, err := client.Invoices.Pix(ctx, notaID) // pix.CopiaECola, pix.Amount
 _, err = client.Invoices.MarkPaid(ctx, notaID) // PaidAt; UnmarkPaid undoes it
+```
+
+Quando o valor que o tomador paga está em dúvida, a nota vai sem Pix e `unavailable` diz por quê (`code`, `message`). Cada NFS-e pode ter vencimento e lembrete próprio (lembrete nulo segue a configuração da empresa; vencimento nulo tira a data), e a lista filtra o que falta receber (`payment`: `receivable`, `viewed`, `paid`; o overview conta `receivable`).
+
+```go
+vencimento, lembrete := "2026-12-20", true
+nota, err := client.Invoices.SetPaymentTerms(ctx, notaID, arquivixnfse.PaymentTermsParams{DueDate: &vencimento, Reminder: &lembrete})
+// erros 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID; nil vai como null
+pagina, _, err := client.Invoices.List(ctx, &arquivixnfse.InvoiceListParams{Payment: "receivable"}) // também viewed e paid
 ```
 
 ## Preferências de e-mail
