@@ -188,6 +188,15 @@ var callers = map[string]func(ctx context.Context, c *arquivixnfse.Client){
 	"integrationOperations_completeCustomer": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.IntegrationOperations.CompleteCustomer(ctx, sid, arquivixnfse.IntegrationCustomerParams{})
 	},
+	"integrationConnections_update": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationConnections.Update(ctx, sid, arquivixnfse.IntegrationConnectionUpdateParams{})
+	},
+	"integrationOperations_matchPayment": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationOperations.MatchPayment(ctx, sid, sid)
+	},
+	"integrationPayments_listUnmatched": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.IntegrationPayments.ListUnmatched(ctx, nil)
+	},
 	"integrationOperations_retry": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.IntegrationOperations.Retry(ctx, sid)
 	},
@@ -542,8 +551,8 @@ func expectedPath(template string) string {
 
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
-	if len(ops) != 147 {
-		t.Fatalf("expected 147 operations in spec/openapi.json (contract 0.7.0), got %d: update the SDK and this count together", len(ops))
+	if len(ops) != 150 {
+		t.Fatalf("expected 150 operations in spec/openapi.json (contract 0.8.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}

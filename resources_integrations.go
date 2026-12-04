@@ -62,6 +62,17 @@ func (c *IntegrationConnections) Get(ctx context.Context, id string) (Integratio
 	return c.action(ctx, id, http.MethodGet, "")
 }
 
+// Update chooses what a paid sale does: IssueOnPayment false marks as paid the
+// invoice already issued (never issues); true issues an invoice per paid sale.
+// PATCH /integrations/connections/:id — unwrap "data".
+func (c *IntegrationConnections) Update(ctx context.Context, id string, params IntegrationConnectionUpdateParams) (IntegrationConnection, *ArquivixError) {
+	return requestJSON[IntegrationConnection](ctx, c.t, requestSpec{
+		method:   http.MethodPatch,
+		path:     connectionPath(id),
+		jsonBody: params,
+	})
+}
+
 // Validate checks the credentials and identifies the external account.
 // POST /integrations/connections/:id/validate — unwrap "data".
 func (c *IntegrationConnections) Validate(ctx context.Context, id string) (IntegrationConnection, *ArquivixError) {
@@ -159,11 +170,43 @@ func (o *IntegrationOperations) CompleteCustomer(ctx context.Context, id string,
 	})
 }
 
-// Retry tries to issue the invoice of an operation again.
+// MatchPayment says which invoice an ambiguous or unmatched payment is for and
+// marks it as paid. POST /integrations/operations/:id/match — unwrap "data".
+func (o *IntegrationOperations) MatchPayment(ctx context.Context, id string, invoiceID string) (IntegrationOperation, *ArquivixError) {
+	return requestJSON[IntegrationOperation](ctx, o.t, requestSpec{
+		method:   http.MethodPost,
+		path:     "/integrations/operations/" + url.PathEscape(id) + "/match",
+		jsonBody: map[string]string{"invoiceId": invoiceID},
+	})
+}
+
+// Retry tries to issue the invoice of an operation again (a payment looks
+// again for its invoice).
 // POST /integrations/operations/:id/retry — unwrap "data".
 func (o *IntegrationOperations) Retry(ctx context.Context, id string) (IntegrationOperationRetry, *ArquivixError) {
 	return requestJSON[IntegrationOperationRetry](ctx, o.t, requestSpec{
 		method: http.MethodPost,
 		path:   "/integrations/operations/" + url.PathEscape(id) + "/retry",
+	})
+}
+
+// IntegrationPayments lists the payments that marked no invoice as paid.
+type IntegrationPayments struct {
+	t *Transport
+}
+
+// ListUnmatched returns the payments whose PaymentMatch is ambiguous (see
+// Candidates) or unmatched, newest first.
+// GET /integrations/payments/unmatched — unwrap "data".
+func (p *IntegrationPayments) ListUnmatched(ctx context.Context, params *IntegrationUnmatchedListParams) ([]IntegrationUnmatchedPayment, *ArquivixError) {
+	query := url.Values{}
+	if params != nil {
+		queryAdd(query, "environment", string(params.Environment))
+		queryAddInt(query, "limit", params.Limit)
+	}
+	return requestJSON[[]IntegrationUnmatchedPayment](ctx, p.t, requestSpec{
+		method: http.MethodGet,
+		path:   "/integrations/payments/unmatched",
+		query:  query,
 	})
 }

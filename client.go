@@ -7,7 +7,7 @@ import (
 )
 
 // Version is the SDK version.
-const Version = "0.7.0"
+const Version = "0.8.0"
 
 // Options configures NewClient.
 //
@@ -55,6 +55,7 @@ type Client struct {
 	Imports                *Imports
 	IntegrationConnections *IntegrationConnections
 	IntegrationOperations  *IntegrationOperations
+	IntegrationPayments    *IntegrationPayments
 	Integrations           *Integrations
 	InvoicePackage         *InvoicePackage
 	Invoices               *Invoices
@@ -125,6 +126,7 @@ func NewClient(opts Options) *Client {
 		Imports:                 &Imports{t: transport},
 		IntegrationConnections:  &IntegrationConnections{t: transport},
 		IntegrationOperations:   &IntegrationOperations{t: transport},
+		IntegrationPayments:     &IntegrationPayments{t: transport},
 		Integrations:            &Integrations{t: transport},
 		InvoicePackage:          &InvoicePackage{t: transport},
 		Invoices:                &Invoices{t: transport},

@@ -34,6 +34,13 @@ type IntegrationConnection struct {
 	Provider          string      `json:"provider"`
 	State             string      `json:"state"`
 	WebhookURL        string      `json:"webhookUrl"`
+	// IssueOnPayment true: each paid sale issues an invoice. false: a payment
+	// only marks as paid the invoice already issued.
+	IssueOnPayment bool `json:"issueOnPayment"`
+	// CredentialHints has the last 4 characters of each secret you gave, by
+	// field; nil when the secret is shorter than 12 characters. A secret is
+	// never returned whole.
+	CredentialHints map[string]*string `json:"credentialHints"`
 }
 
 // IntegrationConnectionCreated is the answer of IntegrationConnections.Create.
@@ -51,6 +58,42 @@ type IntegrationConnectionCreateParams struct {
 	Credentials map[string]string `json:"credentials"`
 	ActiveFrom  string            `json:"activeFrom,omitempty"`
 	Environment Environment       `json:"environment,omitempty"`
+	// IssueOnPayment true issues an invoice per paid sale; in live it answers
+	// 409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED (coming soon).
+	IssueOnPayment *bool `json:"issueOnPayment,omitempty"`
+}
+
+// IntegrationConnectionUpdateParams are the fields of
+// IntegrationConnections.Update.
+type IntegrationConnectionUpdateParams struct {
+	IssueOnPayment bool `json:"issueOnPayment"`
+}
+
+// IntegrationPaymentMatch is what a payment did to an invoice: matched,
+// already_paid, ambiguous, unmatched or undone. Treat it as an open string.
+type IntegrationPaymentMatch = string
+
+// IntegrationPaymentCandidate is an invoice an unmatched payment could be for.
+type IntegrationPaymentCandidate struct {
+	AmountCents int     `json:"amountCents"`
+	InvoiceID   string  `json:"invoiceId"`
+	IssuedAt    string  `json:"issuedAt"`
+	NfseNumber  *string `json:"nfseNumber"`
+	PaidAt      *string `json:"paidAt"`
+}
+
+// IntegrationUnmatchedPayment is a payment that marked no invoice as paid,
+// with the invoices it could be for (empty when none was found).
+type IntegrationUnmatchedPayment struct {
+	IntegrationOperation
+	Candidates []IntegrationPaymentCandidate `json:"candidates"`
+}
+
+// IntegrationUnmatchedListParams are the filters of
+// IntegrationPayments.ListUnmatched.
+type IntegrationUnmatchedListParams struct {
+	Environment Environment
+	Limit       int
 }
 
 // IntegrationEvent is an event received for a connection. State is received,
@@ -90,6 +133,10 @@ type IntegrationOperation struct {
 	OperationKey    string                        `json:"operationKey"`
 	PaidAt          string                        `json:"paidAt"`
 	UpdatedAt       string                        `json:"updatedAt"`
+	// PaymentMatch is empty for a sale that issues.
+	PaymentMatch IntegrationPaymentMatch `json:"paymentMatch"`
+	// PaidInvoiceID is the invoice this payment marked as paid.
+	PaidInvoiceID string `json:"paidInvoiceId"`
 }
 
 // IntegrationOperationRetry is the answer of IntegrationOperations.Retry.

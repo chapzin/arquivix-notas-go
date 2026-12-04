@@ -12,7 +12,7 @@
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
     "title": "Arquivix Notas API",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "servers": [
     {
@@ -7241,6 +7241,99 @@
         "x-required-permissions": [
           "integrations.view"
         ]
+      },
+      "patch": {
+        "description": "Changes what a payment does. `issueOnPayment` false (the default for a new connection): a payment marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount; it never issues. true: each paid sale issues a new invoice. Turning it on in live answers 409 `ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED` (coming soon); turning it off is always allowed.\n\nPermission: `integrations.manage`.",
+        "operationId": "integrationConnections_update",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the connection.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConnection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/IntegrationConnection"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Choose whether a payment issues the invoice or marks an existing one as paid",
+        "tags": [
+          "Integrations"
+        ],
+        "x-required-permissions": [
+          "integrations.manage"
+        ]
       }
     },
     "/integrations/connections/{id}/activate": {
@@ -8025,7 +8118,7 @@
     },
     "/integrations/operations": {
       "get": {
-        "description": "Sales of every connection that wait for you (no invoice yet, `fiscalStatus` `needs_attention`), newest first.\n\nPermission: `integrations.view`.",
+        "description": "Sales of every connection that wait for you (no invoice yet, `fiscalStatus` `needs_attention`), newest first. Payments that marked no invoice are not here: see `integrationPayments_listUnmatched`.\n\nPermission: `integrations.view`.",
         "operationId": "integrationOperations_listPending",
         "parameters": [
           {
@@ -8379,6 +8472,101 @@
         ]
       }
     },
+    "/integrations/operations/{id}/match": {
+      "post": {
+        "description": "Says which invoice an `ambiguous` or `unmatched` payment is for and marks it as paid (`paymentMatch` becomes `matched`). The invoice must be an authorized NFS-e of the company of the connection, in the same environment. Answers 409 `ERROR_PAYMENT_NOT_PENDING` (the payment does not wait for a pick), `ERROR_PAYMENT_INVOICE_INVALID` or `ERROR_PAYMENT_INVOICE_ALREADY_PAID`.\n\nPermission: `integrations.manage`.",
+        "operationId": "integrationOperations_matchPayment",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the operation.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/IntegrationOperation"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Say which invoice a payment is for and mark it as paid",
+        "tags": [
+          "Integrations"
+        ],
+        "x-required-permissions": [
+          "integrations.manage"
+        ]
+      }
+    },
     "/integrations/operations/{id}/resolve": {
       "post": {
         "description": "Completes the data of a sale that waits for you (customer with CPF/CNPJ, name, e-mail and address; service code and description; whether to e-mail the invoice) and issues its invoice. Safe to repeat: a sale never gets two invoices. Answers 409 `ERROR_OPERATION_HAS_INVOICE`, `ERROR_OPERATION_NOT_RESOLVABLE` or `ERROR_OPERATION_REQUEST_FIXED`, and 400 `ERROR_INVALID_TAX_ID`.\n\nPermission: `integrations.manage`.",
@@ -8476,7 +8664,7 @@
     },
     "/integrations/operations/{id}/retry": {
       "post": {
-        "description": "Tries to issue the invoice of an operation again. Answers 409 `ERROR_OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
+        "description": "Tries to issue the invoice of an operation again; for a payment, looks again for the invoice to mark as paid (for an invoice issued after the payment came in). Answers 409 `ERROR_OPERATION_HAS_INVOICE` when it already has one.\n\nPermission: `integrations.manage`.",
         "operationId": "integrationOperations_retry",
         "parameters": [
           {
@@ -8547,12 +8735,102 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Try to issue the invoice of an operation again",
+        "summary": "Try to issue the invoice of an operation again, or to match a payment to its invoice again",
         "tags": [
           "Integrations"
         ],
         "x-required-permissions": [
           "integrations.manage"
+        ]
+      }
+    },
+    "/integrations/payments/unmatched": {
+      "get": {
+        "description": "Payments of connections with `issueOnPayment` false that marked no invoice as paid, newest first. `paymentMatch` `ambiguous`: more than one authorized NFS-e of the same customer and amount could be it, listed in `candidates`; `unmatched`: none was found (the invoice may not exist yet, or the amount differs), `candidates` is empty. A payment ignored with `integrationOperations_ignore` leaves the list.\n\nPermission: `integrations.view`.",
+        "operationId": "integrationPayments_listUnmatched",
+        "parameters": [
+          {
+            "description": "test or live (default live). An API key uses its own.",
+            "in": "query",
+            "name": "environment",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many payments (1 to 100, default 50).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/IntegrationUnmatchedPayment"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Payments that marked no invoice as paid: none matched, or more than one could be it",
+        "tags": [
+          "Integrations"
+        ],
+        "x-required-permissions": [
+          "integrations.view"
         ]
       }
     },
@@ -15289,6 +15567,9 @@
             ],
             "type": "string"
           },
+          "issueOnPayment": {
+            "type": "boolean"
+          },
           "provider": {
             "maxLength": 40,
             "type": "string"
@@ -17637,6 +17918,14 @@
             "format": "date-time",
             "type": "string"
           },
+          "credentialHints": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "string"
+            },
+            "description": "The last 4 characters of each secret you gave, by field; null when the secret is shorter than 12 characters. A secret is never returned whole.",
+            "type": "object"
+          },
           "environment": {
             "enum": [
               "test",
@@ -17651,6 +17940,10 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "issueOnPayment": {
+            "description": "true: each paid sale issues an invoice. false: a payment only marks as paid the invoice already issued.",
+            "type": "boolean"
           },
           "provider": {
             "type": "string"
@@ -17680,6 +17973,8 @@
           "externalAccountId",
           "activeFrom",
           "webhookUrl",
+          "issueOnPayment",
+          "credentialHints",
           "createdAt"
         ],
         "type": "object"
@@ -17875,6 +18170,25 @@
             "nullable": true,
             "type": "string"
           },
+          "paidInvoiceId": {
+            "description": "The invoice this payment marked as paid.",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentMatch": {
+            "description": "For a payment that marks an invoice as paid (connection `issueOnPayment` false): `matched` marked `paidInvoiceId`; `already_paid` that invoice was already paid; `ambiguous` more than one invoice could be it; `unmatched` none was found; `undone` refunded or disputed after marking, the invoice is no longer paid. Null for a sale that issues.",
+            "enum": [
+              "matched",
+              "already_paid",
+              "ambiguous",
+              "unmatched",
+              "undone",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "provider": {
             "example": "woovi",
             "type": "string"
@@ -17898,6 +18212,8 @@
           "customer",
           "paidAt",
           "invoiceId",
+          "paymentMatch",
+          "paidInvoiceId",
           "createdAt",
           "updatedAt"
         ],
@@ -17977,6 +18293,25 @@
             "nullable": true,
             "type": "string"
           },
+          "paidInvoiceId": {
+            "description": "The invoice this payment marked as paid.",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentMatch": {
+            "description": "For a payment that marks an invoice as paid (connection `issueOnPayment` false): `matched` marked `paidInvoiceId`; `already_paid` that invoice was already paid; `ambiguous` more than one invoice could be it; `unmatched` none was found; `undone` refunded or disputed after marking, the invoice is no longer paid. Null for a sale that issues.",
+            "enum": [
+              "matched",
+              "already_paid",
+              "ambiguous",
+              "unmatched",
+              "undone",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "provider": {
             "example": "woovi",
             "type": "string"
@@ -18021,6 +18356,8 @@
           "customer",
           "paidAt",
           "invoiceId",
+          "paymentMatch",
+          "paidInvoiceId",
           "createdAt",
           "updatedAt",
           "service",
@@ -18064,6 +18401,38 @@
         },
         "required": [
           "state"
+        ],
+        "type": "object"
+      },
+      "IntegrationPaymentCandidate": {
+        "properties": {
+          "amountCents": {
+            "type": "integer"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nfseNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "nfseNumber",
+          "amountCents",
+          "issuedAt",
+          "paidAt"
         ],
         "type": "object"
       },
@@ -18220,6 +18589,28 @@
           "sendEmail"
         ],
         "type": "object"
+      },
+      "IntegrationUnmatchedPayment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IntegrationOperation"
+          },
+          {
+            "properties": {
+              "candidates": {
+                "description": "The invoices the payment could be for; empty when none was found.",
+                "items": {
+                  "$ref": "#/components/schemas/IntegrationPaymentCandidate"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "candidates"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InutilizeNfe": {
         "properties": {
@@ -19400,6 +19791,18 @@
           "externalId",
           "issuedAt",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "MatchPayment": {
+        "properties": {
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
         ],
         "type": "object"
       },
@@ -24060,6 +24463,17 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateConnection": {
+        "properties": {
+          "issueOnPayment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "issueOnPayment"
+        ],
         "type": "object"
       },
       "UpdateCredentials": {

@@ -1,8 +1,19 @@
 # Public API changelog
 
-What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs) up to the current `0.7.0`, so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
+What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs) up to the current `0.8.0`, so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
+
+## 0.8.0 (2026-12-04)
+
+Contract `0.8.0` has **150 operations** (147 + 3). Every change is additive; nothing from 0.7.0 was removed or renamed. Treat `code` and enum values as open strings.
+
+- **A payment marks the invoice as paid:** a connection now chooses what a paid sale does. `IntegrationConnection` gains `issueOnPayment` (boolean): `false` (the default for a connection created from 0.8.0 on) marks as paid the authorized NFS-e already issued, found first by the reference the platform sends (`externalReference`) and otherwise by the customer CPF/CNPJ and the amount, among notes issued from 60 days before to 5 days after the payment; it never issues. `true` issues an invoice per paid sale, as before; connections created before 0.8.0 keep `true`. A refund or dispute undoes the mark. Mercado Pago, Asaas and Eduzz are the platforms this is meant for; it works for every connection.
+- `integrationConnections_update` (`PATCH /integrations/connections/{id}`), body `UpdateConnection` `{issueOnPayment: boolean}`, answers the `IntegrationConnection`. Turning it on in live answers `409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED` (coming soon); turning it off is always allowed. `integrationConnections_create` takes `issueOnPayment` as an optional field, with the same rule.
+- `IntegrationConnection` gains `credentialHints` (object, field → last 4 characters of each secret you gave, null when the secret has fewer than 12 characters). A secret is never returned whole.
+- `IntegrationOperation` and `IntegrationOperationDetail` gain `paymentMatch` (nullable: `matched`, `already_paid`, `ambiguous`, `unmatched`, `undone`; null for a sale that issues) and `paidInvoiceId` (nullable uuid). New `blockReason` values: `payment_ambiguous`, `payment_unmatched`.
+- `integrationPayments_listUnmatched` (`GET /integrations/payments/unmatched`, `environment`, `limit`): the payments that marked no invoice, schema `IntegrationUnmatchedPayment` (an `IntegrationOperation` plus `candidates[]` of `IntegrationPaymentCandidate` `{invoiceId, nfseNumber, amountCents, issuedAt, paidAt}`). They are no longer in `integrationOperations_listPending`.
+- `integrationOperations_matchPayment` (`POST /integrations/operations/{id}/match`), body `MatchPayment` `{invoiceId}`: marks the chosen invoice as paid. `409 ERROR_PAYMENT_NOT_PENDING`, `ERROR_PAYMENT_INVOICE_INVALID`, `ERROR_PAYMENT_INVOICE_ALREADY_PAID`. `integrationOperations_retry` of a payment looks again for its invoice (for a note issued after the payment came in) and never issues; `integrationOperations_resolve` and `integrationOperations_completeCustomer` of a payment answer `409 ERROR_OPERATION_IS_PAYMENT`.
 
 ## 0.7.0 (2026-12-04)
 

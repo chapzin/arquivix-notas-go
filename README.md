@@ -10,7 +10,7 @@ Go SDK for the **[Arquivix](https://notas.arquivix.com) Notas API**: register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.7.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 147 operations.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.8.0) is at <https://notas.arquivix.com/openapi.json>; a copy is vendored in `spec/openapi.json` and the tests check that the SDK implements every one of its 150 operations.
 
 ## Install
 
@@ -235,6 +235,19 @@ summary, err := client.Companies.RevenueSummary(ctx, companyID, &arquivixnfse.Re
 
 `overview.RecentInvoices` mixes NFS-e, NF-e/NFC-e and imported notes: a whole NFS-e fills the embedded `Invoice`, the others fill `Short` (`Type`, `Source`, `ReadOnly`, `Amount` as decimal text).
 
+### Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```go
+conn, err := client.IntegrationConnections.Update(ctx, connectionID, arquivixnfse.IntegrationConnectionUpdateParams{IssueOnPayment: false})
+// conn.CredentialHints; Create also takes IssueOnPayment (*bool)
+unmatched, err := client.IntegrationPayments.ListUnmatched(ctx, &arquivixnfse.IntegrationUnmatchedListParams{Environment: "test"})
+op, err := client.IntegrationOperations.MatchPayment(ctx, unmatched[0].ID, unmatched[0].Candidates[0].InvoiceID)
+// op.PaymentMatch "matched", op.PaidInvoiceID; 409 ERROR_PAYMENT_NOT_PENDING,
+// ERROR_PAYMENT_INVOICE_INVALID, ERROR_PAYMENT_INVOICE_ALREADY_PAID
+```
+
 ### Phones and push notices
 
 `client.Devices.Register|Delete` and `client.NotificationPreferences.Get|Update` belong to a signed-in person (the app): called with an API key, the API answers 403 `ERROR_USER_REQUIRED`.
@@ -361,8 +374,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.Schedules` | `List`, `Iterate`, `Get`, `Update`, `Pause`, `Resume`, `Cancel`, `ListRuns`, `ListRunsOfType` |
 | `client.Imports` | `Start`, `List`, `Get`, `Emit`, `ListRows`, `IterateRows`, `UpdateRow`, `Discard`, `DownloadTemplate`, `DownloadErrors` |
 | `client.Integrations` | `ListProviders` |
-| `client.IntegrationConnections` | `List`, `Create`, `Get`, `Validate`, `UpdateCredentials`, `Activate`, `Pause`, `Disconnect`, `ListRules`, `ReplaceRules`, `ListEvents`, `ListOperations` |
-| `client.IntegrationOperations` | `ListPending`, `Get`, `Resolve`, `Ignore`, `CompleteCustomer`, `Retry` |
+| `client.IntegrationConnections` | `List`, `Create`, `Get`, `Update`, `Validate`, `UpdateCredentials`, `Activate`, `Pause`, `Disconnect`, `ListRules`, `ReplaceRules`, `ListEvents`, `ListOperations` |
+| `client.IntegrationOperations` | `ListPending`, `Get`, `Resolve`, `Ignore`, `CompleteCustomer`, `Retry`, `MatchPayment` |
+| `client.IntegrationPayments` | `ListUnmatched` |
 | `client.FiscalPortal` | `Status` |
 | `client.Certificates` | `Upload`, `List`, `Remove`, `Procurador` |
 | `client.Invoices` | `Create`, `CreateBatch`, `Calculate`, `Get`, `List`, `Iterate`, `Events`, `PDF`, `XML`, `DownloadURL`, `SendEmail`, `Substitute`, `Review`, `Overview`, `Cancel`, `CreateNfe`, `Validate`, `GetByExternalID`, `Resubmit`, `Correct`, `Discard`, `Sync`, `EventXML`, `PDFWithLayout`, `Numbering`, `NumberGaps`, `CreateInutilization`, `ListInutilizations`, `InutilizationXML`, `Pix`, `SetPaymentTerms`, `MarkPaid`, `UnmarkPaid` |

@@ -4,7 +4,7 @@
 
 - Download: <https://notas.arquivix.com/openapi.json> (same file as `docs/openapi/openapi.json`).
 - Production base URL: `https://api-notas.arquivix.com/v1`.
-- Version of the contract: `0.7.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
+- Version of the contract: `0.8.0` (150 operations). What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), newest version first; the `Since` column of the route table says in which version each route came.
 
 ## How to use it
 
@@ -89,30 +89,41 @@ Where each part lives:
 | `invoices_downloadPdf` | GET | `/invoices/{id}/pdf` | 0.2.0 | Download invoice PDF |
 | `invoices_downloadXml` | GET | `/invoices/{id}/xml` | 0.2.0 | Download invoice XML |
 | `invoices_getByExternalId` | GET | `/invoices/external/{externalId}` | 0.4.0 | Get invoice by your own reference (externalId) |
+| `invoices_getPix` | GET | `/invoices/{id}/pix` | 0.5.0 | The static Pix code of an NFS-e |
 | `invoices_get` | GET | `/invoices/{id}` | 0.2.0 | Get invoice by ID |
 | `invoices_listEvents` | GET | `/invoices/{id}/events` | 0.2.0 | Get invoice status transition events |
 | `invoices_listInutilizations` | GET | `/invoices/inutilizations` | 0.4.0 | List NF-e or NFC-e inutilizations |
 | `invoices_list` | GET | `/invoices` | 0.2.0 | List invoices for the tenant |
+| `invoices_markPaid` | POST | `/invoices/{id}/paid` | 0.5.0 | Mark an authorized NFS-e as paid |
 | `invoices_numberGaps` | GET | `/invoices/number-gaps` | 0.4.0 | List the numbering gaps |
-| `invoices_numbering` | GET | `/invoices/numbering` | 0.2.0 | Show the last number of each series |
+| `invoices_numbering` | GET | `/invoices/numbering` | 0.4.0 | Show the last number of each series |
 | `invoices_overview` | GET | `/invoices/overview` | 0.2.0 | Get the overview of all notes (NFS-e, NF-e, NFC-e) for the tenant and execution environment |
 | `invoices_resubmit` | PUT | `/invoices/{id}` | 0.4.0 | Correct and send a rejected NF-e again |
 | `invoices_review` | POST | `/invoices/review` | 0.3.0 | Resolve invoices in manual review (up to 100): retry or discard |
-| `invoices_setPaymentTerms` | PUT | `/invoices/{id}/payment-terms` | 0.7.0 | Set the due date and the reminder of an NFS-e |
 | `invoices_sendEmail` | POST | `/invoices/{id}/email` | 0.2.0 | Request invoice email to customer |
+| `invoices_setPaymentTerms` | PUT | `/invoices/{id}/payment-terms` | 0.7.0 | Set the due date and the reminder of an NFS-e |
 | `invoices_substitute` | POST | `/invoices/{id}/substitute` | 0.3.0 | Substitute an authorized invoice with a corrected one |
 | `invoices_sync` | POST | `/invoices/{id}/sync` | 0.4.0 | Ask the SEFAZ about the NF-e by its key |
+| `invoices_unmarkPaid` | DELETE | `/invoices/{id}/paid` | 0.5.0 | Undo the paid mark of an NFS-e |
 | `invoices_validate` | POST | `/invoices/validate` | 0.4.0 | Validate an NF-e or NFC-e without sending it (dry-run) |
+| **External invoices** | | | | |
+| `externalInvoices_get` | GET | `/external-invoices/{id}` | 0.6.0 | One external NFS-e |
+| `externalInvoices_list` | GET | `/external-invoices` | 0.6.0 | List NFS-e issued outside Arquivix Notas or received by the company |
 | **Companies** | | | | |
 | `accountantPackage_get` | GET | `/companies/{companyId}/accountant-package` | 0.3.0 | Accountant e-mail of the monthly package |
 | `accountantPackage_listSends` | GET | `/companies/{companyId}/accountant-package/sends` | 0.3.0 | Last 12 attempts to send the package to the accountant |
 | `accountantPackage_send` | POST | `/companies/{companyId}/accountant-package/send` | 0.3.0 | Send the package of a month to the accountant now |
 | `accountantPackage_update` | PUT | `/companies/{companyId}/accountant-package` | 0.3.0 | Set the accountant e-mail (null turns the monthly send off) |
 | `companies_create` | POST | `/companies` | 0.2.0 | Create a new NFS-e company |
+| `companies_deletePixKey` | DELETE | `/companies/{id}/pix-key` | 0.5.0 | Remove the Pix key of a company |
 | `companies_delete` | DELETE | `/companies/{id}` | 0.2.0 | Delete a company (soft delete) |
+| `companies_getPaymentReminder` | GET | `/companies/{id}/payment-reminder` | 0.6.0 | Whether the customers of a company get a payment reminder |
+| `companies_getPixKey` | GET | `/companies/{id}/pix-key` | 0.5.0 | The Pix key printed with the notes of a company |
 | `companies_get` | GET | `/companies/{id}` | 0.2.0 | Get a company by ID |
 | `companies_list` | GET | `/companies` | 0.2.0 | List companies for the current tenant |
-| `companies_revenueSummary` | GET | `/companies/{id}/revenue-summary` | 0.2.0 | NFS-e revenue of a company in a year against its regime limit |
+| `companies_revenueSummary` | GET | `/companies/{id}/revenue-summary` | 0.5.0 | NFS-e revenue of a company in a year against its regime limit |
+| `companies_setPaymentReminder` | PUT | `/companies/{id}/payment-reminder` | 0.6.0 | Turn the payment reminder to the customers on or off |
+| `companies_setPixKey` | PUT | `/companies/{id}/pix-key` | 0.5.0 | Set the Pix key of a company |
 | `companies_update` | PATCH | `/companies/{id}` | 0.2.0 | Update a company |
 | `dpsSequence_check` | POST | `/companies/{id}/dps-sequence/check` | 0.3.0 | Check the DPS numbering of a company with the government |
 | `dpsSequence_confirm` | POST | `/companies/{id}/dps-sequence/confirm` | 0.3.0 | Confirm the DPS numbering of a company |
@@ -138,6 +149,7 @@ Where each part lives:
 | `customers_search` | GET | `/customers` | 0.3.0 | List saved customers, most recently used first |
 | `customers_update` | PATCH | `/customers/{taxId}` | 0.3.0 | Correct the name, email, address or state registration of a saved customer |
 | **Service favorites** | | | | |
+| `serviceCodes_suggest` | GET | `/service-codes/suggest` | 0.5.0 | Suggest up to five national service codes (cTribNac) for a description in everyday words |
 | `serviceFavorites_create` | POST | `/companies/{companyId}/service-favorites` | 0.3.0 | Save a favorite service for the company, or a product with `kind: "product"` |
 | `serviceFavorites_delete` | DELETE | `/companies/{companyId}/service-favorites/{favoriteId}` | 0.3.0 | Remove a favorite (service or product) |
 | `serviceFavorites_list` | GET | `/companies/{companyId}/service-favorites` | 0.3.0 | List the favorite services of a company (`?kind=product` lists the products) |
@@ -188,13 +200,16 @@ Where each part lives:
 | `integrationConnections_pause` | POST | `/integrations/connections/{id}/pause` | 0.3.0 | Stop issuing; events are still recorded |
 | `integrationConnections_replaceRules` | PUT | `/integrations/connections/{id}/rules` | 0.3.0 | Replace the rules of a connection |
 | `integrationConnections_updateCredentials` | PUT | `/integrations/connections/{id}/credentials` | 0.3.0 | Replace credentials (for example a rotated API key) |
+| `integrationConnections_update` | PATCH | `/integrations/connections/{id}` | 0.8.0 | Choose whether a payment issues the invoice or marks an existing one as paid |
 | `integrationConnections_validate` | POST | `/integrations/connections/{id}/validate` | 0.3.0 | Check the credentials and identify the external account |
 | `integrationOperations_completeCustomer` | PATCH | `/integrations/operations/{id}/customer` | 0.3.0 | Fill in the customer of an operation waiting for it |
 | `integrationOperations_get` | GET | `/integrations/operations/{id}` | 0.3.0 | One sale, with the service its invoice would describe |
 | `integrationOperations_ignore` | POST | `/integrations/operations/{id}/ignore` | 0.3.0 | Mark a sale as one that needs no invoice |
 | `integrationOperations_listPending` | GET | `/integrations/operations` | 0.3.0 | Sales of all connections that wait for you to complete them |
+| `integrationOperations_matchPayment` | POST | `/integrations/operations/{id}/match` | 0.8.0 | Say which invoice a payment is for and mark it as paid |
 | `integrationOperations_resolve` | POST | `/integrations/operations/{id}/resolve` | 0.3.0 | Complete the data of a sale (customer, service) and issue its invoice |
-| `integrationOperations_retry` | POST | `/integrations/operations/{id}/retry` | 0.3.0 | Try to issue the invoice of an operation again |
+| `integrationOperations_retry` | POST | `/integrations/operations/{id}/retry` | 0.3.0 | Try to issue the invoice of an operation again, or to match a payment to its invoice again |
+| `integrationPayments_listUnmatched` | GET | `/integrations/payments/unmatched` | 0.8.0 | Payments that marked no invoice as paid: none matched, or more than one could be it |
 | `integrations_listProviders` | GET | `/integrations/providers` | 0.3.0 | List the payment platforms Arquivix Notas can connect to |
 | **NF-e** | | | | |
 | `companies_getNfeSettings` | GET | `/companies/{id}/nfe-settings` | 0.4.0 | Get the NF-e settings of the company |
@@ -213,6 +228,14 @@ Where each part lives:
 | `cte_readiness` | GET | `/cte/readiness` | 0.4.0 | Ask the CCC of the SVRS now whether the carrier is credentialed for CT-e (indCredCTe) |
 | `cte_resubmit` | PUT | `/cte/{id}` | 0.4.0 | Correct a rejected CT-e and send it again (same number, new key) |
 | `cte_sync` | POST | `/cte/{id}/sync` | 0.4.0 | Ask the SVRS by key what it has for a CT-e without a final answer |
+| **E-mail preferences** | | | | |
+| `emailPreferences_get` | GET | `/email-preferences` | 0.5.0 | Get the automatic e-mails the account gets |
+| `emailPreferences_update` | PUT | `/email-preferences` | 0.5.0 | Turn automatic e-mails on or off |
+| **Push notifications** | | | | |
+| `devices_delete` | DELETE | `/devices/{id}` | 0.6.0 | Remove a device: it stops getting push notices |
+| `devices_register` | POST | `/devices` | 0.6.0 | Register the push token of a device |
+| `notificationPreferences_get` | GET | `/notification-preferences` | 0.6.0 | Get the push notices the signed-in person gets |
+| `notificationPreferences_update` | PUT | `/notification-preferences` | 0.6.0 | Turn push notices on or off |
 | **Health** | | | | |
 | `health_live` | GET | `/health/live` | 0.3.0 | Liveness check |
 

@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -104,6 +104,19 @@ resumo, err := client.Companies.RevenueSummary(ctx, empresaID, &arquivixnfse.Rev
 ```
 
 `visao.RecentInvoices` mistura NFS-e, NF-e/NFC-e e notas importadas: a NFS-e completa preenche o `Invoice` embutido; as outras preenchem `Short` (`Type`, `Source`, `ReadOnly`, `Amount` em texto decimal).
+
+## Pagamento marca a nota como paga
+
+A conexão com a plataforma de pagamento escolhe o que a venda paga faz com `issueOnPayment`: `false` (padrão de conexão nova) marca como paga a NFS-e autorizada que já existe, achada pela referência que a plataforma manda ou pelo CPF/CNPJ do cliente e o valor, e nunca emite; `true` emite uma nota por venda paga. Emitir pelo pagamento funciona por enquanto só em Teste; em Produção vem em breve (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). Reembolso ou contestação desfaz a marcação. `credentialHints` mostra os 4 últimos caracteres de cada segredo informado; o segredo nunca volta inteiro. Pagamentos que não marcaram nota (`paymentMatch` `ambiguous`, com `candidates`, ou `unmatched`) esperam você dizer de qual nota são:
+
+```go
+conexao, err := client.IntegrationConnections.Update(ctx, conexaoID, arquivixnfse.IntegrationConnectionUpdateParams{IssueOnPayment: false})
+// conexao.CredentialHints; Create também aceita IssueOnPayment (*bool)
+semNota, err := client.IntegrationPayments.ListUnmatched(ctx, &arquivixnfse.IntegrationUnmatchedListParams{Environment: "test"})
+op, err := client.IntegrationOperations.MatchPayment(ctx, semNota[0].ID, semNota[0].Candidates[0].InvoiceID)
+// op.PaymentMatch "matched", op.PaidInvoiceID; 409 ERROR_PAYMENT_NOT_PENDING,
+// ERROR_PAYMENT_INVOICE_INVALID, ERROR_PAYMENT_INVOICE_ALREADY_PAID
+```
 
 ## Celulares e avisos push
 
