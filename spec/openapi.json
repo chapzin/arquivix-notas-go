@@ -22582,6 +22582,38 @@
             "nullable": true,
             "type": "number"
           },
+          "proximo_das": {
+            "description": "MEI only: the next DAS-MEI. Null when the company is not MEI.",
+            "nullable": true,
+            "properties": {
+              "adiado_por": {
+                "description": "Why the due date left the 20th; null when it did not.",
+                "enum": [
+                  "sábado",
+                  "domingo",
+                  "feriado nacional",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "competencia": {
+                "description": "The month this DAS pays, YYYY-MM.",
+                "type": "string"
+              },
+              "vencimento": {
+                "description": "Due date of the next DAS-MEI seen from today (Brasília), YYYY-MM-DD: day 20, or the next business day when the 20th falls on a Saturday, Sunday or national holiday.",
+                "format": "date",
+                "type": "string"
+              }
+            },
+            "required": [
+              "vencimento",
+              "competencia",
+              "adiado_por"
+            ],
+            "type": "object"
+          },
           "regime": {
             "enum": [
               "MEI",
@@ -22656,6 +22688,7 @@
           "excesso",
           "excesso_efeito",
           "aviso_ano_anterior",
+          "proximo_das",
           "top_clientes",
           "top_servicos"
         ],

@@ -42,9 +42,23 @@ type RevenueSummary struct {
 	ExcessoEfeito *string `json:"excesso_efeito"`
 	// AvisoAnoAnterior warns in Portuguese that the previous year went above
 	// its own limit, so the company may no longer be MEI; nil otherwise.
-	AvisoAnoAnterior *string              `json:"aviso_ano_anterior"`
-	TopClientes      []RevenueTopCustomer `json:"top_clientes"`
-	TopServicos      []RevenueTopService  `json:"top_servicos"`
+	AvisoAnoAnterior *string `json:"aviso_ano_anterior"`
+	// ProximoDas is the next DAS-MEI of a MEI; nil for any other regime.
+	ProximoDas  *RevenueNextDAS      `json:"proximo_das"`
+	TopClientes []RevenueTopCustomer `json:"top_clientes"`
+	TopServicos []RevenueTopService  `json:"top_servicos"`
+}
+
+// RevenueNextDAS is the next DAS-MEI seen from today (Brasília time).
+type RevenueNextDAS struct {
+	// Vencimento is the due date, YYYY-MM-DD: day 20, or the next business
+	// day when the 20th falls on a Saturday, Sunday or national holiday.
+	Vencimento string `json:"vencimento"`
+	// Competencia is the month this DAS pays, YYYY-MM.
+	Competencia string `json:"competencia"`
+	// AdiadoPor says why the due date left the 20th: "sábado", "domingo" or
+	// "feriado nacional"; nil when it did not.
+	AdiadoPor *string `json:"adiado_por"`
 }
 
 // RevenueTopCustomer is one of the customers that billed the most in the year.

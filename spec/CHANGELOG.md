@@ -12,6 +12,7 @@ The file was regenerated after 0.6.0 without a version bump: still **146 operati
 - **Calculation:** `InvoiceCalculation.pendencias` also carries the MEI note about the customer (field `customer`, Res. CGSN 140/2018, art. 106, II). Still warnings only.
 - **Municipality agreement:** `MunicipalityAgreement.status` gains `no_national_issuer` (municipality not set up for the national issuers, E0039).
 - **Revenue summary:** `RevenueSummary` gains `limite_base` (`producao`): the limit fields count only `live` notes; in test they come from the production company of the same tenant and CNPJ.
+- **Next DAS-MEI:** `RevenueSummary` (and the `revenue_summary` tool) gains `proximo_das`, in `required` and nullable: for a MEI `{vencimento: YYYY-MM-DD, competencia: YYYY-MM, adiado_por: sábado|domingo|feriado nacional|null}` (day 20 or the next business day, seen from today in Brasília); null for any other regime.
 - **Error codes in descriptions:** every top-level code cited in a description now has the `ERROR_` prefix the API answers (for example `403 ERROR_USER_REQUIRED`, `404 ERROR_NO_PLAN_ASSIGNED`, `422 ERROR_PACKAGE_TOO_LARGE`). The codes did not change; only the documentation was wrong.
 
 ## 0.6.0 (2026-12-03)

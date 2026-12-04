@@ -61,6 +61,7 @@ func TestCompaniesRevenueSummaryMEIAboveTheLimit(t *testing.T) {
 		"excesso": "acima_20",
 		"excesso_efeito": "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III).",
 		"aviso_ano_anterior": "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026.",
+		"proximo_das": {"vencimento": "2026-12-21", "competencia": "2026-11", "adiado_por": "domingo"},
 		"top_clientes": [], "top_servicos": []
 	}}`)
 	summary, err := client.Companies.RevenueSummary(context.Background(), "co_1", nil)
@@ -73,6 +74,10 @@ func TestCompaniesRevenueSummaryMEIAboveTheLimit(t *testing.T) {
 	if summary.ExcessoEfeito == nil || *summary.ExcessoEfeito == "" || summary.AvisoAnoAnterior == nil || *summary.AvisoAnoAnterior == "" {
 		t.Errorf("expected the texts of the excess, got %+v", summary)
 	}
+	das := summary.ProximoDas
+	if das == nil || das.Vencimento != "2026-12-21" || das.Competencia != "2026-11" || das.AdiadoPor == nil || *das.AdiadoPor != "domingo" {
+		t.Errorf("unexpected proximo_das %+v", das)
+	}
 }
 
 func TestCompaniesRevenueSummaryOutsideTheMEI(t *testing.T) {
@@ -82,7 +87,7 @@ func TestCompaniesRevenueSummaryOutsideTheMEI(t *testing.T) {
 		"faturado_ano": 64800, "por_mes": [5400,5400,5400,5400,5400,5400,5400,5400,5400,5400,5400,5400],
 		"limite_vigente": 4800000, "limite_regra": "Simples Nacional: R$ 4.800.000,00",
 		"percentual_usado": 1.35, "projecao_ano": 64800, "faixa": "ok",
-		"excesso": null, "excesso_efeito": null, "aviso_ano_anterior": null,
+		"excesso": null, "excesso_efeito": null, "aviso_ano_anterior": null, "proximo_das": null,
 		"top_clientes": [], "top_servicos": []
 	}}`)
 	summary, err := client.Companies.RevenueSummary(context.Background(), "co_1", nil)
@@ -91,6 +96,9 @@ func TestCompaniesRevenueSummaryOutsideTheMEI(t *testing.T) {
 	}
 	if summary.Excesso != nil || summary.ExcessoEfeito != nil || summary.AvisoAnoAnterior != nil {
 		t.Errorf("expected no excess outside the MEI, got %+v", summary)
+	}
+	if summary.ProximoDas != nil {
+		t.Errorf("expected no proximo_das outside the MEI, got %+v", summary.ProximoDas)
 	}
 }
 
