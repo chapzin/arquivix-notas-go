@@ -218,8 +218,10 @@ type InvoiceListParams struct {
 	Type string
 	// Origin is "dashboard", "api", "integration", "schedule" or "import".
 	Origin string
-	Limit  int
-	Cursor string
+	// Payment is "receivable", "viewed" or "paid" (NFS-e only).
+	Payment string
+	Limit   int
+	Cursor  string
 }
 
 // Invoice is a fiscal invoice. Nullable server fields map to their zero
@@ -264,6 +266,12 @@ type Invoice struct {
 	ViewedAt *string `json:"viewedAt,omitempty"`
 	// PaidAt is when the issuer marked the note paid (by hand, MarkPaid).
 	PaidAt *string `json:"paidAt,omitempty"`
+	// PaymentDueDate (YYYY-MM-DD) is when the customer should pay
+	// (Invoices.SetPaymentTerms).
+	PaymentDueDate *string `json:"paymentDueDate,omitempty"`
+	// PaymentReminder is the reminder of this note: true or false overrides
+	// the company setting, nil follows it.
+	PaymentReminder *bool `json:"paymentReminder,omitempty"`
 	// SubstitutesInvoiceID and SubstitutionDescription are set on an invoice
 	// that substitutes another one.
 	SubstitutesInvoiceID    string `json:"substitutesInvoiceId"`
@@ -449,6 +457,9 @@ type OverviewCounts struct {
 	Viewed int `json:"viewed"`
 	// Paid counts authorized NFS-e marked paid by hand.
 	Paid int `json:"paid"`
+	// Receivable counts authorized NFS-e not marked paid yet
+	// (List with Payment "receivable").
+	Receivable int `json:"receivable"`
 }
 
 // OverviewDay is the number of invoices authorized on one day.

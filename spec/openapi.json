@@ -12,7 +12,7 @@
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
     "title": "Arquivix Notas API",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "servers": [
     {
@@ -8700,6 +8700,20 @@
             }
           },
           {
+            "description": "Collection state of authorized NFS-e: `receivable` (not paid yet), `viewed` (not paid, and the customer already opened the public link) or `paid` (marked paid by hand). Nothing is reconciled with a bank.",
+            "in": "query",
+            "name": "payment",
+            "required": false,
+            "schema": {
+              "enum": [
+                "receivable",
+                "viewed",
+                "paid"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "Only invoices of this company.",
             "in": "query",
             "name": "companyId",
@@ -10156,6 +10170,104 @@
         ]
       }
     },
+    "/invoices/{id}/payment-terms": {
+      "put": {
+        "description": "Sets the due date (`dueDate`, YYYY-MM-DD) and the payment reminder (`reminder`) of an authorized NFS-e; send both, null clears them. With a due date the reminder counts `daysAfterIssue` from the due date instead of the issue, and its e-mail tells the due date. `reminder` true sends the reminder of this note even with the company reminder off (the company still needs a Pix key), false never sends it, null follows the company setting. A note that is not authorized is `409 ERROR_INVOICE_NOT_PAYABLE`; a due date that is not a real date, is before the issue or is more than a year ahead is `422 ERROR_PAYMENT_DUE_DATE_INVALID`. NFS-e only.\n\nPermission: `nfse.invoices.issue`.",
+        "operationId": "invoices_setPaymentTerms",
+        "parameters": [
+          {
+            "description": "Identifier (UUID) of the invoice.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPaymentTerms"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Invoice"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set the due date and the reminder of an NFS-e",
+        "tags": [
+          "Invoices"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.issue"
+        ]
+      }
+    },
     "/invoices/{id}/pdf": {
       "get": {
         "description": "The DANFSe PDF. Available once `documentsStatus` is `ready`.\n\n**For an NF-e:** The DANFE, portrait A4. A test company gets the mark `SEM VALOR FISCAL`; a cancelled NF-e gets `CANCELADA`. Available once `documentsReady` is `true`; before that, `409 ERROR_DOCUMENTS_NOT_READY`. \n\n**For a NFC-e:** The DANFCE, the cupom of the sale: 80 mm wide (thermal-printer width, one page as tall as it needs) by default, or an A4 sheet with `?layout=a4`. The QR Code is drawn in the PDF. A test company gets `EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL`; a cancelled NFC-e gets `NFC-e CANCELADA`. Available once `documentsReady` is `true`; before that, `409 ERROR_DOCUMENTS_NOT_READY`. `layout` is ignored for NFS-e and NF-e.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
@@ -10257,7 +10369,7 @@
     },
     "/invoices/{id}/pix": {
       "get": {
-        "description": "The static Pix \"copia e cola\" of an NFS-e, for the net amount the note already has. `copiaECola` is `null` when the company has no Pix key, the note is not authorized or it is marked paid. NFS-e only.\n\nPermission: `nfse.invoices.view`.",
+        "description": "The static Pix \"copia e cola\" of an NFS-e, for what the customer pays according to the authorized NFS-e (vTotNF, else vLiq). `copiaECola` is `null` when the company has no Pix key, the note is not authorized or it is marked paid. When the amount is in doubt (a withholding the regime does not allow, an ISS withheld by the intermediary, a net value that differs from the calculation...) the note goes without a Pix and `unavailable` says why, in Portuguese, for the issuer. NFS-e only.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "invoices_getPix",
         "parameters": [
           {
@@ -13974,6 +14086,14 @@
           "ibs": {
             "$ref": "#/components/schemas/Obligation"
           },
+          "inssWithholding": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Obligation"
+              }
+            ],
+            "description": "Simples Nacional only, with SIMPLES_INSS_WITHHOLDING_ENABLED: 11% INSS withheld by a CNPJ customer of an Anexo IV labour assignment or contract work (IN RFB 2.110/2022, art. 166)."
+          },
           "iss": {
             "$ref": "#/components/schemas/Obligation"
           },
@@ -15417,6 +15537,62 @@
           "incidenceMunicipalityCode": {
             "maxLength": 7,
             "nullable": true,
+            "type": "string"
+          },
+          "inssWithholding": {
+            "description": "Simples Nacional Anexo IV only: the service is provided by labour assignment or contract work (IN RFB 2.110/2022, arts. 108 and 109), so the CNPJ customer withholds 11% INSS. Defaults to NONE.",
+            "enum": [
+              "NONE",
+              "LABOR_ASSIGNMENT",
+              "CONTRACT_WORK"
+            ],
+            "type": "string"
+          },
+          "inssWithholdingService": {
+            "description": "Inciso of IN RFB 2.110/2022, art. 111 (ART111_I..VI) or art. 112 (ART112_I..XXIV). Contract work accepts only art. 111.",
+            "enum": [
+              "ART111_I",
+              "ART111_II",
+              "ART111_III",
+              "ART111_IV",
+              "ART111_V",
+              "ART111_VI",
+              "ART112_I",
+              "ART112_II",
+              "ART112_III",
+              "ART112_IV",
+              "ART112_V",
+              "ART112_VI",
+              "ART112_VII",
+              "ART112_VIII",
+              "ART112_IX",
+              "ART112_X",
+              "ART112_XI",
+              "ART112_XII",
+              "ART112_XIII",
+              "ART112_XIV",
+              "ART112_XV",
+              "ART112_XVI",
+              "ART112_XVII",
+              "ART112_XVIII",
+              "ART112_XIX",
+              "ART112_XX",
+              "ART112_XXI",
+              "ART112_XXII",
+              "ART112_XXIII",
+              "ART112_XXIV",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "inssWithholdingWaiver": {
+            "description": "Waiver declared by the provider to the customer (IN RFB 2.110/2022, art. 115, II or III). Defaults to NONE.",
+            "enum": [
+              "NONE",
+              "ART115_II",
+              "ART115_III"
+            ],
             "type": "string"
           },
           "issRate": {
@@ -18305,6 +18481,18 @@
             "nullable": true,
             "type": "string"
           },
+          "paymentDueDate": {
+            "description": "When the customer should pay, told by the issuer (PUT /v1/invoices/{id}/payment-terms). The payment reminder counts its days from this date when it is set",
+            "example": "2026-12-20",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentReminder": {
+            "description": "The payment reminder of this note: true or false overrides the company setting, null follows it",
+            "nullable": true,
+            "type": "boolean"
+          },
           "portalFlag": {
             "description": "What the national portal reported after authorization (customer rejected the invoice, or the portal blocked it).",
             "enum": [
@@ -18997,24 +19185,51 @@
       "InvoicePix": {
         "properties": {
           "amount": {
-            "description": "Amount inside the code, in reais: the net receivable of the note (after withheld taxes).",
+            "description": "Amount inside the code, in reais: what the customer pays per the authorized NFS-e (vTotNF, else vLiq: the value of the note minus the discount and the withheld taxes; from 2027 IBS and CBS are added on top).",
             "nullable": true,
             "type": "number"
           },
           "copiaECola": {
-            "description": "Static Pix BR Code (EMV) of the net amount of the note, with `NFSe<number>` as reference. Null when the company has no Pix key, the note is not authorized or it is already marked paid.",
+            "description": "Static Pix BR Code (EMV) of what the customer pays according to the authorized NFS-e, with `NFSe<number>` as reference. Null when the company has no Pix key, the note is not authorized, it is already marked paid, or the amount is in doubt (`unavailable`).",
             "nullable": true,
             "type": "string"
           },
           "invoiceId": {
             "format": "uuid",
             "type": "string"
+          },
+          "unavailable": {
+            "nullable": true,
+            "properties": {
+              "code": {
+                "enum": [
+                  "WITHHOLDING_NOT_ALLOWED_FOR_REGIME",
+                  "UNKNOWN_REGIME_WITH_WITHHOLDING",
+                  "ISS_WITHHELD_WITHOUT_AMOUNT",
+                  "ISS_WITHHELD_BY_INTERMEDIARY",
+                  "CALCULATION_INCONSISTENT",
+                  "NET_DIFFERS_FROM_NFSE",
+                  "AMOUNT_NOT_POSITIVE"
+                ],
+                "type": "string"
+              },
+              "message": {
+                "description": "Why the note goes without a Pix, in Portuguese, for the issuer.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "invoiceId",
           "copiaECola",
-          "amount"
+          "amount",
+          "unavailable"
         ],
         "type": "object"
       },
@@ -21394,6 +21609,10 @@
             "description": "Queued and processing notes of every type.",
             "type": "number"
           },
+          "receivable": {
+            "description": "Authorized NFS-e issued here and not marked paid yet (`paidAt` null): what is still to receive. List them with `GET /invoices?payment=receivable`.",
+            "type": "number"
+          },
           "rejected": {
             "description": "Rejected (NF-e also denied).",
             "type": "number"
@@ -21408,7 +21627,8 @@
           "rejected",
           "processing",
           "viewed",
-          "paid"
+          "paid",
+          "receivable"
         ],
         "type": "object"
       },
@@ -23318,6 +23538,62 @@
             "nullable": true,
             "type": "string"
           },
+          "inssWithholding": {
+            "description": "Simples Nacional Anexo IV only: labour assignment or contract work (IN RFB 2.110/2022, arts. 108 and 109) withheld 11% INSS by a CNPJ customer.",
+            "enum": [
+              "NONE",
+              "LABOR_ASSIGNMENT",
+              "CONTRACT_WORK"
+            ],
+            "type": "string"
+          },
+          "inssWithholdingService": {
+            "description": "Inciso of IN RFB 2.110/2022, art. 111 or 112 (exhaustive lists, art. 113).",
+            "enum": [
+              "ART111_I",
+              "ART111_II",
+              "ART111_III",
+              "ART111_IV",
+              "ART111_V",
+              "ART111_VI",
+              "ART112_I",
+              "ART112_II",
+              "ART112_III",
+              "ART112_IV",
+              "ART112_V",
+              "ART112_VI",
+              "ART112_VII",
+              "ART112_VIII",
+              "ART112_IX",
+              "ART112_X",
+              "ART112_XI",
+              "ART112_XII",
+              "ART112_XIII",
+              "ART112_XIV",
+              "ART112_XV",
+              "ART112_XVI",
+              "ART112_XVII",
+              "ART112_XVIII",
+              "ART112_XIX",
+              "ART112_XX",
+              "ART112_XXI",
+              "ART112_XXII",
+              "ART112_XXIII",
+              "ART112_XXIV",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "inssWithholdingWaiver": {
+            "description": "Waiver of IN RFB 2.110/2022, art. 115, II or III, declared by the provider.",
+            "enum": [
+              "NONE",
+              "ART115_II",
+              "ART115_III"
+            ],
+            "type": "string"
+          },
           "issRate": {
             "nullable": true,
             "type": "string"
@@ -23430,6 +23706,9 @@
           "withholdingPolicy",
           "withholdingRates",
           "pisCofinsRegime",
+          "inssWithholding",
+          "inssWithholdingService",
+          "inssWithholdingWaiver",
           "effectiveFrom",
           "effectiveUntil",
           "classificationSource",
@@ -23475,6 +23754,27 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "SetPaymentTerms": {
+        "properties": {
+          "dueDate": {
+            "description": "Due date of the note (YYYY-MM-DD, not before the issue and at most a year ahead). With it, the payment reminder counts the days from the due date instead of the issue. null removes it.",
+            "example": "2026-12-15",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "reminder": {
+            "description": "Payment reminder of this note: true sends it even with the company reminder off, false never sends it, null follows the company setting.",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dueDate",
+          "reminder"
+        ],
         "type": "object"
       },
       "SetPixKey": {
@@ -23920,6 +24220,62 @@
           "incidenceMunicipalityCode": {
             "maxLength": 7,
             "nullable": true,
+            "type": "string"
+          },
+          "inssWithholding": {
+            "description": "Simples Nacional Anexo IV only: the service is provided by labour assignment or contract work (IN RFB 2.110/2022, arts. 108 and 109), so the CNPJ customer withholds 11% INSS. Defaults to NONE.",
+            "enum": [
+              "NONE",
+              "LABOR_ASSIGNMENT",
+              "CONTRACT_WORK"
+            ],
+            "type": "string"
+          },
+          "inssWithholdingService": {
+            "description": "Inciso of IN RFB 2.110/2022, art. 111 (ART111_I..VI) or art. 112 (ART112_I..XXIV). Contract work accepts only art. 111.",
+            "enum": [
+              "ART111_I",
+              "ART111_II",
+              "ART111_III",
+              "ART111_IV",
+              "ART111_V",
+              "ART111_VI",
+              "ART112_I",
+              "ART112_II",
+              "ART112_III",
+              "ART112_IV",
+              "ART112_V",
+              "ART112_VI",
+              "ART112_VII",
+              "ART112_VIII",
+              "ART112_IX",
+              "ART112_X",
+              "ART112_XI",
+              "ART112_XII",
+              "ART112_XIII",
+              "ART112_XIV",
+              "ART112_XV",
+              "ART112_XVI",
+              "ART112_XVII",
+              "ART112_XVIII",
+              "ART112_XIX",
+              "ART112_XX",
+              "ART112_XXI",
+              "ART112_XXII",
+              "ART112_XXIII",
+              "ART112_XXIV",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "inssWithholdingWaiver": {
+            "description": "Waiver declared by the provider to the customer (IN RFB 2.110/2022, art. 115, II or III). Defaults to NONE.",
+            "enum": [
+              "NONE",
+              "ART115_II",
+              "ART115_III"
+            ],
             "type": "string"
           },
           "issRate": {

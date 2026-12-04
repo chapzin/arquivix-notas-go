@@ -154,8 +154,8 @@ func TestHealthLiveReturnsRawObject(t *testing.T) {
 }
 
 func TestVersionAndWebhookEvents(t *testing.T) {
-	if arquivixnfse.Version != "0.6.0" {
-		t.Errorf("expected Version 0.6.0, got %q", arquivixnfse.Version)
+	if arquivixnfse.Version != "0.7.0" {
+		t.Errorf("expected Version 0.7.0, got %q", arquivixnfse.Version)
 	}
 	if len(arquivixnfse.WebhookEvents) != 51 {
 		t.Fatalf("expected 51 webhook events, got %d", len(arquivixnfse.WebhookEvents))

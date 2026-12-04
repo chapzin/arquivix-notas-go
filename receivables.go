@@ -6,8 +6,8 @@ import (
 	"net/url"
 )
 
-// The Pix of a note is static: the key of the company plus the net amount of
-// the note. There is no automatic reconciliation; the issuer marks the note
+// The Pix of a note is static: the key of the company plus what the customer
+// pays according to the authorized NFS-e. There is no automatic reconciliation; the issuer marks the note
 // paid by hand (Invoices.MarkPaid).
 
 // PixKeyType is the kind of a Pix key.
@@ -40,13 +40,34 @@ type SetPixKeyParams struct {
 	DeclaredByOwner *bool      `json:"declaredByOwner,omitempty"`
 }
 
-// InvoicePix is the static Pix BR Code of the net amount of a note.
-// CopiaECola and Amount are nil when the company has no key, the note is not
-// authorized or it is already marked paid.
+// InvoicePix is the static Pix BR Code of what the customer pays according to
+// the authorized NFS-e. CopiaECola and Amount are nil when the company has no
+// key, the note is not authorized, it is already marked paid, or the amount is
+// in doubt (Unavailable).
 type InvoicePix struct {
-	InvoiceID  string   `json:"invoiceId"`
-	CopiaECola *string  `json:"copiaECola"`
-	Amount     *float64 `json:"amount"`
+	InvoiceID   string                 `json:"invoiceId"`
+	CopiaECola  *string                `json:"copiaECola"`
+	Amount      *float64               `json:"amount"`
+	Unavailable *InvoicePixUnavailable `json:"unavailable"`
+}
+
+// InvoicePixUnavailable says why a note goes without a Pix. Code is one of
+// WITHHOLDING_NOT_ALLOWED_FOR_REGIME, UNKNOWN_REGIME_WITH_WITHHOLDING,
+// ISS_WITHHELD_WITHOUT_AMOUNT, ISS_WITHHELD_BY_INTERMEDIARY,
+// CALCULATION_INCONSISTENT, NET_DIFFERS_FROM_NFSE or AMOUNT_NOT_POSITIVE;
+// Message is in Portuguese, for the issuer.
+type InvoicePixUnavailable struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// PaymentTermsParams is the body of Invoices.SetPaymentTerms. Both keys are
+// always sent: a nil DueDate removes the date (YYYY-MM-DD, from the issue up to
+// a year ahead); Reminder true sends the reminder even with the company one
+// off, false never sends it, nil follows the company setting.
+type PaymentTermsParams struct {
+	DueDate  *string `json:"dueDate"`
+	Reminder *bool   `json:"reminder"`
 }
 
 // EmailPreferences are the e-mail preferences of the account.
@@ -93,6 +114,13 @@ func (c *Companies) DeletePixKey(ctx context.Context, id string) *ArquivixError 
 // Pix returns the static Pix of an authorized note. GET /invoices/:id/pix.
 func (i *Invoices) Pix(ctx context.Context, id string) (InvoicePix, *ArquivixError) {
 	return requestJSON[InvoicePix](ctx, i.t, requestSpec{method: http.MethodGet, path: invoicePath(id) + "/pix"})
+}
+
+// SetPaymentTerms sets the due date and the reminder of one NFS-e.
+// PUT /invoices/:id/payment-terms. Errors: 409 ERROR_INVOICE_NOT_PAYABLE,
+// 422 ERROR_PAYMENT_DUE_DATE_INVALID.
+func (i *Invoices) SetPaymentTerms(ctx context.Context, id string, params PaymentTermsParams) (Invoice, *ArquivixError) {
+	return requestJSON[Invoice](ctx, i.t, requestSpec{method: http.MethodPut, path: invoicePath(id) + "/payment-terms", jsonBody: params})
 }
 
 // MarkPaid marks the note paid by hand (PaidAt). POST /invoices/:id/paid.

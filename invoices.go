@@ -25,6 +25,7 @@ func invoiceListQuery(params *InvoiceListParams) url.Values {
 	queryAdd(query, "customerTaxId", params.CustomerTaxID)
 	queryAdd(query, "type", params.Type)
 	queryAdd(query, "origin", params.Origin)
+	queryAdd(query, "payment", params.Payment)
 	queryAddInt(query, "limit", params.Limit)
 	queryAdd(query, "cursor", params.Cursor)
 	return query

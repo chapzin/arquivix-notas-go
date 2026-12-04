@@ -371,6 +371,9 @@ var callers = map[string]func(ctx context.Context, c *arquivixnfse.Client){
 	"invoices_unmarkPaid": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.Invoices.UnmarkPaid(ctx, sid)
 	},
+	"invoices_setPaymentTerms": func(ctx context.Context, c *arquivixnfse.Client) {
+		_, _ = c.Invoices.SetPaymentTerms(ctx, sid, arquivixnfse.PaymentTermsParams{})
+	},
 	"serviceCodes_suggest": func(ctx context.Context, c *arquivixnfse.Client) {
 		_, _ = c.ServiceCodes.Suggest(ctx, "criação de sites", nil)
 	},
@@ -539,8 +542,8 @@ func expectedPath(template string) string {
 
 func TestContractCoverage(t *testing.T) {
 	ops := loadSpec(t)
-	if len(ops) != 146 {
-		t.Fatalf("expected 146 operations in spec/openapi.json (contract 0.6.0), got %d: update the SDK and this count together", len(ops))
+	if len(ops) != 147 {
+		t.Fatalf("expected 147 operations in spec/openapi.json (contract 0.7.0), got %d: update the SDK and this count together", len(ops))
 	}
 
 	inSpec := map[string]bool{}

@@ -4,7 +4,7 @@
 
 - Download: <https://notas.arquivix.com/openapi.json> (same file as `docs/openapi/openapi.json`).
 - Production base URL: `https://api-notas.arquivix.com/v1`.
-- Version of the contract: `0.6.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
+- Version of the contract: `0.7.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
 
 ## How to use it
 
@@ -98,6 +98,7 @@ Where each part lives:
 | `invoices_overview` | GET | `/invoices/overview` | 0.2.0 | Get the overview of all notes (NFS-e, NF-e, NFC-e) for the tenant and execution environment |
 | `invoices_resubmit` | PUT | `/invoices/{id}` | 0.4.0 | Correct and send a rejected NF-e again |
 | `invoices_review` | POST | `/invoices/review` | 0.3.0 | Resolve invoices in manual review (up to 100): retry or discard |
+| `invoices_setPaymentTerms` | PUT | `/invoices/{id}/payment-terms` | 0.7.0 | Set the due date and the reminder of an NFS-e |
 | `invoices_sendEmail` | POST | `/invoices/{id}/email` | 0.2.0 | Request invoice email to customer |
 | `invoices_substitute` | POST | `/invoices/{id}/substitute` | 0.3.0 | Substitute an authorized invoice with a corrected one |
 | `invoices_sync` | POST | `/invoices/{id}/sync` | 0.4.0 | Ask the SEFAZ about the NF-e by its key |

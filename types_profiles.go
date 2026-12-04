@@ -77,6 +77,14 @@ type ServiceTaxProfile struct {
 	TenantID                  string           `json:"tenantId"`
 	WithholdingPolicy         string           `json:"withholdingPolicy"` // UNKNOWN, NONE_CONFIRMED or CONFIGURED
 	WithholdingRates          WithholdingRates `json:"withholdingRates"`
+	// InssWithholding (Simples Nacional Anexo IV only) is NONE, LABOR_ASSIGNMENT
+	// or CONTRACT_WORK: 11% INSS withheld by a CNPJ customer (IN RFB 2.110/2022).
+	InssWithholding string `json:"inssWithholding"`
+	// InssWithholdingService is the inciso of art. 111 (ART111_I..VI) or 112
+	// (ART112_I..XXIV); nil when there is none.
+	InssWithholdingService *string `json:"inssWithholdingService"`
+	// InssWithholdingWaiver is NONE, ART115_II or ART115_III.
+	InssWithholdingWaiver string `json:"inssWithholdingWaiver"`
 }
 
 // ServiceTaxProfileCreateParams are the fields accepted by
@@ -102,6 +110,13 @@ type ServiceTaxProfileCreateParams struct {
 	RegimeApplicability       []string          `json:"regimeApplicability,omitempty"`
 	WithholdingPolicy         string            `json:"withholdingPolicy,omitempty"`
 	WithholdingRates          map[string]string `json:"withholdingRates,omitempty"`
+	// InssWithholding is NONE (default), LABOR_ASSIGNMENT or CONTRACT_WORK.
+	InssWithholding string `json:"inssWithholding,omitempty"`
+	// InssWithholdingService is ART111_I..VI or ART112_I..XXIV (contract work
+	// accepts only art. 111).
+	InssWithholdingService string `json:"inssWithholdingService,omitempty"`
+	// InssWithholdingWaiver is NONE (default), ART115_II or ART115_III.
+	InssWithholdingWaiver string `json:"inssWithholdingWaiver,omitempty"`
 }
 
 // ServiceTaxProfileUpdateParams are the fields accepted by
@@ -127,4 +142,7 @@ type ServiceTaxProfileUpdateParams struct {
 	RegimeApplicability       []string          `json:"regimeApplicability,omitempty"`
 	WithholdingPolicy         string            `json:"withholdingPolicy,omitempty"`
 	WithholdingRates          map[string]string `json:"withholdingRates,omitempty"`
+	InssWithholding           string            `json:"inssWithholding,omitempty"`
+	InssWithholdingService    *Nullable[string] `json:"inssWithholdingService,omitempty"`
+	InssWithholdingWaiver     string            `json:"inssWithholdingWaiver,omitempty"`
 }

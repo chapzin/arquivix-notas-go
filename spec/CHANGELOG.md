@@ -1,8 +1,18 @@
 # Public API changelog
 
-What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs) up to the current `0.6.0`, so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
+What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs) up to the current `0.7.0`, so each SDK repository knows what to update. The contract itself is [openapi.json](./openapi.json); the route list is in [README.md](./README.md).
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
+
+## 0.7.0 (2026-12-04)
+
+Contract `0.7.0` has **147 operations** (146 + 1). Every change is additive; nothing from 0.6.0 was removed or renamed. Treat `code` and enum values as open strings.
+
+- **Due date and reminder per note:** `invoices_setPaymentTerms` (`PUT /invoices/{id}/payment-terms`), body `SetPaymentTerms` `{dueDate: YYYY-MM-DD | null, reminder: true | false | null}`, both required (null clears). Answers the `Invoice`. With a due date the payment reminder counts `daysAfterIssue` from it; `reminder` true sends the reminder of this note even with the company reminder off (the company still needs a Pix key), false never sends it, null follows the company. A note that is not authorized is `409 ERROR_INVOICE_NOT_PAYABLE`; a due date that is not a real date, is before the issue or is more than a year ahead is `422 ERROR_PAYMENT_DUE_DATE_INVALID`. NFS-e only.
+- `Invoice` gains `paymentDueDate` (date, nullable) and `paymentReminder` (boolean, nullable).
+- **To receive:** `invoices_list` takes `payment` (`receivable` = authorized NFS-e not paid yet, `viewed` = not paid and the customer opened the public link, `paid` = marked paid). `OverviewCounts` gains `receivable` (required). Nothing is reconciled with a bank.
+- **Pix amount:** the Pix of a note now carries what the customer pays according to the authorized NFS-e (vTotNF, otherwise vLiq), not the calculation. `InvoicePix` gains `unavailable` (required, nullable): `{code, message}` when that amount is in doubt and the note goes without a Pix (`copiaECola` and `amount` null). Codes: `WITHHOLDING_NOT_ALLOWED_FOR_REGIME`, `UNKNOWN_REGIME_WITH_WITHHOLDING`, `ISS_WITHHELD_WITHOUT_AMOUNT`, `ISS_WITHHELD_BY_INTERMEDIARY`, `CALCULATION_INCONSISTENT`, `NET_DIFFERS_FROM_NFSE`, `AMOUNT_NOT_POSITIVE`.
+- **INSS withheld (Simples Nacional, Anexo IV):** `ServiceTaxProfile` gains `inssWithholding` (`NONE`, `LABOR_ASSIGNMENT`, `CONTRACT_WORK`), `inssWithholdingService` (inciso of IN RFB 2.110/2022, art. 111 or 112, nullable) and `inssWithholdingWaiver` (`NONE`, `ART115_II`, `ART115_III`); `CreateServiceTaxProfile` and `UpdateServiceTaxProfile` take them as optional fields. `Applicability` gains `inssWithholding` (an `Obligation`, optional).
 
 ## After 0.6.0 (same `info.version`, 2026-12-03)
 
