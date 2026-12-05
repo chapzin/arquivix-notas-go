@@ -121,3 +121,29 @@ op, err := client.IntegrationOperations.MatchPayment(ctx, semNota[0].ID, semNota
 ## Celulares e avisos push
 
 `client.Devices.Register|Delete` e `client.NotificationPreferences.Get|Update` são de uma pessoa conectada (o app): com chave de API, a API responde 403 `ERROR_USER_REQUIRED`.
+
+## Usar com assistentes de IA (MCP)
+
+A mesma API está disponível para assistentes de IA pelo servidor MCP do Arquivix Notas, `https://api-notas.arquivix.com/mcp`. Dê sempre o nome `arquivix` ao servidor. Escolha como o seu assistente conecta:
+
+1. **Entrar com a conta (OAuth).** ChatGPT, Claude, Cursor e outros que abrem o navegador. Você aprova a conexão e escolhe Teste ou Produção. Testado no **Claude Code** e no **Cursor**.
+
+   ```json
+   { "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp" } } }
+   ```
+
+2. **Chave de API no cabeçalho.** A mesma chave deste SDK, em `Authorization: Bearer <chave>` ou `X-API-Key: <chave>`, nunca na URL. A chave dá acesso à sua conta: comece pela de teste (`arquivix_test_...`). O assistente só vê as ferramentas que o escopo da chave permite.
+
+   ```json
+   { "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp", "headers": { "Authorization": "Bearer ${ARQUIVIX_API_KEY}" } } } }
+   ```
+
+3. **Programa no computador (stdio).** Para assistentes que só rodam um `command`:
+
+   ```json
+   { "mcpServers": { "arquivix": { "command": "npx", "args": ["-y", "arquivix-notas-mcp"], "env": { "ARQUIVIX_API_KEY": "arquivix_test_..." } } } }
+   ```
+
+   Sem `ARQUIVIX_API_KEY`, ele faz o login pelo navegador.
+
+Em qualquer modo, lote, importação de planilha, cancelamento e pacote do contador mostram uma prévia e só agem com o seu sim (`confirm: true`). A NFS-e está em produção; NF-e, NFC-e e CT-e só em homologação (teste), com produção em breve. Configuração pronta para cada assistente: <https://notas.arquivix.com/pt/conectar>. Receitas de pedidos: <https://notas.arquivix.com/pt/docs/mcp>.

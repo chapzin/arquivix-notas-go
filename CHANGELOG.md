@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Documentation only; no code or version change.
+
+### Docs
+
+- README (en and pt-BR): the AI agents (MCP) section now covers the three ways to connect: sign in with the account (OAuth), the API key in the `Authorization: Bearer` or `X-API-Key` header (never in the URL; start with the test key) and the local program `npx -y arquivix-notas-mcp`. Server name `arquivix`; config for each assistant at <https://notas.arquivix.com/en/connect>.
+
 ## 0.8.0 (2026-12-04)
 
 Follows the public API contract of `spec/openapi.json` (150 operations; `info.version` 0.8.0). Every change is additive.

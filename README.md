@@ -336,17 +336,31 @@ if !arquivixnfse.VerifySignature(body, r.Header.Get("X-Arquivix-Signature"), sec
 
 ## AI agents (MCP)
 
-Prefer to ask in plain language? The same API is available to AI agents through the Arquivix Notas MCP server, tested with **Claude Code** and **Cursor**. The agent connects with OAuth in the browser (an API key does not work there) and you pick the test or live environment when you approve.
+Prefer to ask in plain language? The same API is available to AI assistants through the Arquivix Notas MCP server, `https://api-notas.arquivix.com/mcp`. Always name the server `arquivix`. Pick the way your assistant connects:
 
-```sh
-claude mcp add --transport http arquivix https://api-notas.arquivix.com/mcp
-```
+1. **Sign in with your account (OAuth).** ChatGPT, Claude, Cursor and other assistants that open a browser. You approve the connection and pick the test or live environment. Tested with **Claude Code** and **Cursor**.
 
-Cursor (`.cursor/mcp.json`):
+   ```sh
+   claude mcp add --transport http arquivix https://api-notas.arquivix.com/mcp
+   ```
 
-```json
-{ "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp" } } }
-```
+   ```json
+   { "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp" } } }
+   ```
+
+2. **API key in a header.** The same key this SDK uses, sent as `Authorization: Bearer <key>` or `X-API-Key: <key>`, never in the URL. The key gives access to your account: start with the test key (`arquivix_test_...`). The assistant only sees the tools the key's scope allows.
+
+   ```json
+   { "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp", "headers": { "Authorization": "Bearer ${ARQUIVIX_API_KEY}" } } } }
+   ```
+
+3. **Program on your computer (stdio).** For assistants that only run a `command`:
+
+   ```json
+   { "mcpServers": { "arquivix": { "command": "npx", "args": ["-y", "arquivix-notas-mcp"], "env": { "ARQUIVIX_API_KEY": "arquivix_test_..." } } } }
+   ```
+
+   Without `ARQUIVIX_API_KEY` it signs in through the browser instead.
 
 Then ask, in Portuguese or English:
 
@@ -354,9 +368,9 @@ Then ask, in Portuguese or English:
 Calcula os impostos de uma NFS-e de R$ 350 para a Mariana Souza, serviço de manicure, e me mostra antes de emitir.
 ```
 
-Batches, spreadsheet imports, cancellations and the accountant package show a preview and wait for your yes (`confirm: true`) before doing anything. Prompt recipes: <https://notas.arquivix.com/en/docs/mcp>.
+Batches, spreadsheet imports, cancellations and the accountant package show a preview and wait for your yes (`confirm: true`) before doing anything, whatever the connection mode. NFS-e is live; NF-e, NFC-e and CT-e run in homologação (test) only, live coming soon. Ready-made config for each assistant: <https://notas.arquivix.com/en/connect>. Prompt recipes: <https://notas.arquivix.com/en/docs/mcp>.
 
-Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a nota em português. Receitas prontas em <https://notas.arquivix.com/pt/docs/mcp>.
+Em português: veja o [README.pt-BR.md](README.pt-BR.md#usar-com-assistentes-de-ia-mcp) e <https://notas.arquivix.com/pt/conectar>.
 
 ## Resources
 
