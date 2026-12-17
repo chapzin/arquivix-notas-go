@@ -368,7 +368,7 @@ Then ask, in Portuguese or English:
 Calcula os impostos de uma NFS-e de R$ 350 para a Mariana Souza, serviço de manicure, e me mostra antes de emitir.
 ```
 
-Batches, spreadsheet imports, cancellations and the accountant package show a preview and wait for your yes (`confirm: true`) before doing anything, whatever the connection mode. NFS-e is live; NF-e, NFC-e and CT-e run in homologação (test) only, live coming soon. Ready-made config for each assistant: <https://notas.arquivix.com/en/connect>. Prompt recipes: <https://notas.arquivix.com/en/docs/mcp>.
+Whatever the connection mode, every action that issues, cancels, corrects, deletes, marks as paid, buys credits, sends the accountant package or changes an e-mail (20 tools, such as `nfse_issue`, `nfse_issue_batch`, `nfse_cancel` and `credits_purchase`) first returns a preview with a `confirmation_token` and changes nothing. After your yes, the agent calls the same tool again with the same arguments plus `confirm: true` and that `confirmation_token`. The token is valid for 10 minutes and once only; `confirm: true` without it just returns a new preview. NFS-e is live; NF-e, NFC-e and CT-e run in homologação (test) only, live coming soon. Ready-made config for each assistant: <https://notas.arquivix.com/en/connect>. Prompt recipes: <https://notas.arquivix.com/en/docs/mcp>.
 
 Em português: veja o [README.pt-BR.md](README.pt-BR.md#usar-com-assistentes-de-ia-mcp) e <https://notas.arquivix.com/pt/conectar>.
 
