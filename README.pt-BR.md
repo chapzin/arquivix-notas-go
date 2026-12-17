@@ -169,8 +169,8 @@ Em qualquer modo, toda ação que emite, cancela, corrige, apaga, marca como pag
 
 ### Primeira nota em 5 passos
 
-1. No começo da conversa, o agente chama `company_fiscal_status` e segue o `next_step`: `{ code, message, tools }`, com `message` em português simples e `tools` com as ferramentas a chamar, em ordem. `next_step: null` quer dizer que não há nada a fazer.
-2. Ainda sem empresa: `cnpj_lookup` com o CNPJ e depois `company_create`.
-3. `certificate_missing` ou `certificate_expired`: `certificate_upload` com o certificado A1. A senha sai do seu próprio cofre de segredos, nunca digitada no chat.
-4. `service_code_missing`: `service_code_suggest` com a descrição do serviço e depois `company_update` com `default_service_code`.
-5. `ready_first_invoice`: `nfse_calculate` e depois `nfse_issue` (primeiro a prévia, depois `confirm: true` + `confirmation_token`). Na conexão de teste, `test_ok: true` emite uma nota de teste, sem valor fiscal; na conexão de Produção é a primeira nota real. Se uma nota parar em `manual_review` (`invoice_in_review`), o agente chama `nfse_review`.
+1. Quando a pessoa já tem empresa, o agente chama `company_fiscal_status` no começo e segue o `next_step`: `{ code, message, tools }`, com `message` em português simples e `tools` com as ferramentas a chamar, em ordem. O campo sempre vem e só é `null` quando não há nada pendente. (`company_list` e `company_get` não trazem o campo.) Ainda sem empresa: `cnpj_lookup` com o CNPJ e depois `company_create`.
+2. `company_setup_incomplete` (falta o município): `cnpj_lookup` e depois `company_update`. `company_blocked` vem sem ferramentas: a empresa não pode emitir e a pessoa fala com o suporte do Arquivix Notas.
+3. `certificate_missing` ou `certificate_expired` (certificado revogado conta como ausente; empresa que emite por procuração não precisa): `certificate_upload` com o certificado A1. A senha sai do seu próprio cofre de segredos, nunca digitada no chat.
+4. `invoice_in_review`: `nfse_list` para achar a nota parada em `manual_review` e depois `nfse_review` com o `invoice_id` dela. `service_code_missing`, só antes da primeira nota: `service_code_suggest` com a descrição do serviço e depois `company_update` com `default_service_code`.
+5. `ready_first_invoice`: `nfse_calculate` e depois `nfse_issue` (primeiro a prévia, depois `confirm: true` + `confirmation_token`). Na conexão de teste, `test_ok: true` emite uma nota de teste, sem valor fiscal; na conexão de Produção é a primeira nota real.

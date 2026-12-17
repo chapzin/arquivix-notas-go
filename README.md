@@ -380,11 +380,11 @@ Whatever the connection mode, every action that issues, cancels, corrects, delet
 
 ### First invoice in 5 steps
 
-1. At the start of the conversation the agent calls `company_fiscal_status` and follows `next_step`: `{ code, message, tools }`, with `message` in plain Portuguese and `tools` listing, in order, the tools to call. `next_step: null` means there is nothing to do.
-2. No company yet: `cnpj_lookup` with the CNPJ, then `company_create`.
-3. `certificate_missing` or `certificate_expired`: `certificate_upload` with the A1 certificate. The password comes from your own secret vault, never typed into the chat.
-4. `service_code_missing`: `service_code_suggest` with a description of the service, then `company_update` with `default_service_code`.
-5. `ready_first_invoice`: `nfse_calculate`, then `nfse_issue` (preview first, then `confirm: true` + `confirmation_token`). On a test connection, `test_ok: true` issues a test invoice with no fiscal value; on a live connection it is the first real invoice. If an invoice stops in `manual_review` (`invoice_in_review`), the agent calls `nfse_review`.
+1. When the person already has a company, the agent calls `company_fiscal_status` at the start and follows `next_step`: `{ code, message, tools }`, with `message` in plain Portuguese and `tools` listing, in order, the tools to call. The field is always there and is `null` only when nothing is pending. (`company_list` and `company_get` do not carry it.) No company yet: `cnpj_lookup` with the CNPJ, then `company_create`.
+2. `company_setup_incomplete` (the municipality is missing): `cnpj_lookup`, then `company_update`. `company_blocked` comes with no tools: the company cannot issue and the person must contact Arquivix Notas support.
+3. `certificate_missing` or `certificate_expired` (a revoked certificate counts as missing; a company issuing by power of attorney is not asked for one): `certificate_upload` with the A1 certificate. The password comes from your own secret vault, never typed into the chat.
+4. `invoice_in_review`: `nfse_list` to find the invoice stuck in `manual_review`, then `nfse_review` with its `invoice_id`. `service_code_missing`, only before the first invoice: `service_code_suggest` with a description of the service, then `company_update` with `default_service_code`.
+5. `ready_first_invoice`: `nfse_calculate`, then `nfse_issue` (preview first, then `confirm: true` + `confirmation_token`). On a test connection, `test_ok: true` issues a test invoice with no fiscal value; on a live connection it is the first real invoice.
 
 Em português: veja o [README.pt-BR.md](README.pt-BR.md#usar-com-assistentes-de-ia-mcp) e <https://notas.arquivix.com/pt/conectar>.
 
