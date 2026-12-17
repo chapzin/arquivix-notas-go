@@ -122,6 +122,25 @@ op, err := client.IntegrationOperations.MatchPayment(ctx, semNota[0].ID, semNota
 
 `client.Devices.Register|Delete` e `client.NotificationPreferences.Get|Update` são de uma pessoa conectada (o app): com chave de API, a API responde 403 `ERROR_USER_REQUIRED`.
 
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `VerifySignatureV1` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (`WebhookVerifyOptions{Tolerance: ...}`, padrão 300 segundos): assim uma requisição capturada não pode ser repetida.
+
+```go
+body, _ := io.ReadAll(r.Body) // os bytes crus: não leia e serialize o JSON de novo antes
+ok := arquivixnfse.VerifySignatureV1(body,
+	r.Header.Get("X-Arquivix-Timestamp"),
+	r.Header.Get("X-Arquivix-Signature-V1"),
+	secret)
+if !ok {
+	http.Error(w, "assinatura inválida", http.StatusBadRequest)
+	return
+}
+// Descarte repetidos pelo id do evento: o mesmo evento pode chegar mais de uma vez.
+```
+
+`VerifySignature` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `VerifySignatureV1`.
+
 ## Usar com assistentes de IA (MCP)
 
 A mesma API está disponível para assistentes de IA pelo servidor MCP do Arquivix Notas, `https://api-notas.arquivix.com/mcp`. Dê sempre o nome `arquivix` ao servidor. Escolha como o seu assistente conecta:

@@ -7,7 +7,7 @@ import (
 )
 
 // Version is the SDK version.
-const Version = "0.8.0"
+const Version = "0.9.0"
 
 // Options configures NewClient.
 //

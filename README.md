@@ -323,16 +323,24 @@ if err == nil {
 
 ### Verify webhook signatures
 
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `VerifySignatureV1` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (`WebhookVerifyOptions{Tolerance: ...}`, default 300 seconds), so a captured request cannot be replayed.
+
 ```go
 body, _ := io.ReadAll(r.Body) // the raw bytes: do not parse and re-serialize first
-if !arquivixnfse.VerifySignature(body, r.Header.Get("X-Arquivix-Signature"), secret) {
+ok := arquivixnfse.VerifySignatureV1(body,
+	r.Header.Get("X-Arquivix-Timestamp"),
+	r.Header.Get("X-Arquivix-Signature-V1"),
+	secret)
+if !ok {
 	http.Error(w, "invalid signature", http.StatusBadRequest)
 	return
 }
 // Deduplicate by event id: the same event can be delivered more than once.
 ```
 
-`VerifySignature` never panics: a malformed header, an empty secret or a mismatch return `false`.
+`VerifySignature` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `VerifySignatureV1`.
+
+`VerifySignatureV1` never panics: a malformed header, an empty secret or a mismatch return `false`.
 
 ## AI agents (MCP)
 

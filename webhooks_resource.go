@@ -8,7 +8,7 @@ import (
 
 // Webhooks manages webhook endpoints and their deliveries. Create
 // returns the signing secret exactly once — verify deliveries with
-// VerifySignature.
+// VerifySignatureV1.
 type Webhooks struct {
 	// Deliveries inspects and retries webhook deliveries.
 	Deliveries *Deliveries

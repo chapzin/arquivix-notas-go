@@ -1,13 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-17)
 
-Documentation only; no code or version change.
+REST contract unchanged (0.8.0, 150 operations).
+
+### Added
+
+- Webhook signature with timestamp, `VerifySignatureV1(rawBody, timestamp, signature, secret, ...WebhookVerifyOptions)` and `DefaultWebhookTolerance`. The verifier checks `X-Arquivix-Timestamp` and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>`. It rejects a timestamp more than 5 minutes (300 s, adjustable) away from the clock in either direction, a header outside `v1=` + 64 lowercase hex, and compares in constant time. Tested with the shared vector (`whsec_test_123`, timestamp `1797528000`).
+
+### Deprecated
+
+- `VerifySignature` (`Deprecated:`): `X-Arquivix-Signature: sha256=<hex>` signs the body only, with no timestamp, so it does not stop replays. The API keeps sending it until 2027-06-30; move to the v1 verifier.
 
 ### Docs
 
 - README (en and pt-BR): the AI agents (MCP) section now covers the three ways to connect: sign in with the account (OAuth), the API key in the `Authorization: Bearer` or `X-API-Key` header (never in the URL; start with the test key) and the local program `npx -y arquivix-notas-mcp`. Server name `arquivix`; config for each assistant at <https://notas.arquivix.com/en/connect>.
 - README (en and pt-BR): the AI agents (MCP) section now says the agent confirms an action with `confirm: true` plus the `confirmation_token` from the preview, after the person's yes (MCP server change of 2026-12-17; REST contract 0.8.0 and types unchanged).
+- README (en and pt-BR): the webhook verification example uses the v1 verifier; the pt-BR README gains that section.
 
 ## 0.8.0 (2026-12-04)
 
